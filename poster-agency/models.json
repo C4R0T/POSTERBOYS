@@ -1,0 +1,1628 @@
+[
+  {
+    "id": "theo",
+    "name": "Theo Alland",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Tokyo",
+    "blurb": "Campaign and runway with a grounded, athletic presence and quiet gravity.",
+    "specs": {
+      "Height": "186 / 6′1″",
+      "Chest": "101",
+      "Waist": "83",
+      "Suit": "40R",
+      "Shoe": "44",
+      "Hair": "Blonde",
+      "Eyes": "Green"
+    },
+    "work": [
+      {
+        "client": "PALL MALL",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "ines",
+    "name": "Ines Kovač",
+    "gender": "f",
+    "board": "Women — Main",
+    "cities": "Berlin",
+    "blurb": "Editorial and runway with a still, sculptural presence the camera settles into.",
+    "specs": {
+      "Height": "176 / 5′9″",
+      "Bust": "83",
+      "Waist": "62",
+      "Hips": "90",
+      "Shoe": "38",
+      "Hair": "Light brown",
+      "Eyes": "Green"
+    },
+    "work": [
+      {
+        "client": "STILL Magazine",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "tall"
+      },
+      {
+        "client": "Objet",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "wide"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "jonas",
+    "name": "Jonas Pike",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Milan",
+    "blurb": "Campaign and runway with a grounded, athletic presence and quiet gravity.",
+    "specs": {
+      "Height": "190 / 6′3″",
+      "Chest": "97",
+      "Waist": "79",
+      "Suit": "39L",
+      "Shoe": "44",
+      "Hair": "Light brown",
+      "Eyes": "Grey"
+    },
+    "work": [
+      {
+        "client": "PERIOD.",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "sq"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "Objet",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "naomi",
+    "name": "Naomi True",
+    "gender": "f",
+    "board": "Women — New Faces",
+    "cities": "Copenhagen",
+    "blurb": "Commercial and lifestyle — an easy, believable warmth brands book again and again.",
+    "specs": {
+      "Height": "172 / 5′8″",
+      "Bust": "81",
+      "Waist": "58",
+      "Hips": "92",
+      "Shoe": "38",
+      "Hair": "Platinum",
+      "Eyes": "Brown"
+    },
+    "work": [
+      {
+        "client": "Vernier Paris",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "wide"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "sq"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "tall"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "wide"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "elias",
+    "name": "Elias Vint",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Tokyo",
+    "blurb": "Strong, graphic features and a fearless way with unconventional casting.",
+    "specs": {
+      "Height": "185 / 6′1″",
+      "Chest": "101",
+      "Waist": "82",
+      "Suit": "40R",
+      "Shoe": "43",
+      "Hair": "Light brown",
+      "Eyes": "Blue"
+    },
+    "work": [
+      {
+        "client": "AIGRETTE",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "Objet",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "tall"
+      }
+    ]
+  },
+  {
+    "id": "kaya",
+    "name": "Kaya Renn",
+    "gender": "f",
+    "board": "Women — Main",
+    "cities": "Berlin",
+    "blurb": "Editorial and runway with a still, sculptural presence the camera settles into.",
+    "specs": {
+      "Height": "177 / 5′10″",
+      "Bust": "83",
+      "Waist": "59",
+      "Hips": "93",
+      "Shoe": "39",
+      "Hair": "Dark brown",
+      "Eyes": "Brown"
+    },
+    "work": [
+      {
+        "client": "KENGO",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "sq"
+      },
+      {
+        "client": "Objet",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "sq"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "wide"
+      }
+    ]
+  },
+  {
+    "id": "marco",
+    "name": "Marco Reyes",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "New York · Tokyo",
+    "blurb": "Tailoring and editorial; a classic line with a modern, unfussy manner.",
+    "specs": {
+      "Height": "190 / 6′3″",
+      "Chest": "98",
+      "Waist": "82",
+      "Suit": "38L",
+      "Shoe": "45",
+      "Hair": "Platinum",
+      "Eyes": "Brown"
+    },
+    "work": [
+      {
+        "client": "PERIOD.",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "tall"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "wide"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "sq"
+      },
+      {
+        "client": "Objet",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "mara",
+    "name": "Mara Devlin",
+    "gender": "f",
+    "board": "Women — Main",
+    "cities": "London",
+    "blurb": "A beauty and campaign face whose warmth reads at any distance.",
+    "specs": {
+      "Height": "172 / 5′8″",
+      "Bust": "87",
+      "Waist": "62",
+      "Hips": "90",
+      "Shoe": "38",
+      "Hair": "Brown",
+      "Eyes": "Hazel"
+    },
+    "work": [
+      {
+        "client": "Maison Vael",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "Objet",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "tall"
+      }
+    ]
+  },
+  {
+    "id": "kaito",
+    "name": "Kaito Mori",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Copenhagen · Paris",
+    "blurb": "Campaign and runway with a grounded, athletic presence and quiet gravity.",
+    "specs": {
+      "Height": "190 / 6′3″",
+      "Chest": "100",
+      "Waist": "80",
+      "Suit": "41R",
+      "Shoe": "45",
+      "Hair": "Light brown",
+      "Eyes": "Grey"
+    },
+    "work": [
+      {
+        "client": "Vernier Paris",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "sq"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      }
+    ]
+  },
+  {
+    "id": "suki",
+    "name": "Suki Amara",
+    "gender": "f",
+    "board": "Women — Main",
+    "cities": "London · Paris",
+    "blurb": "A beauty and campaign face whose warmth reads at any distance.",
+    "specs": {
+      "Height": "179 / 5′10″",
+      "Bust": "87",
+      "Waist": "65",
+      "Hips": "87",
+      "Shoe": "41",
+      "Hair": "Dark brown",
+      "Eyes": "Brown"
+    },
+    "work": [
+      {
+        "client": "LOOMSTATE",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "tall"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "wide"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "sq"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "tall"
+      }
+    ]
+  },
+  {
+    "id": "sami",
+    "name": "Sami Or",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Milan",
+    "blurb": "Campaign and runway with a grounded, athletic presence and quiet gravity.",
+    "specs": {
+      "Height": "183 / 6′0″",
+      "Chest": "97",
+      "Waist": "77",
+      "Suit": "39R",
+      "Shoe": "44",
+      "Hair": "Light brown",
+      "Eyes": "Brown"
+    },
+    "work": [
+      {
+        "client": "Sable & Cole",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "tall"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "wide"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "lian",
+    "name": "Lian Frost",
+    "gender": "f",
+    "board": "Women — Main",
+    "cities": "London · Berlin",
+    "blurb": "A beauty and campaign face whose warmth reads at any distance.",
+    "specs": {
+      "Height": "175 / 5′9″",
+      "Bust": "87",
+      "Waist": "63",
+      "Hips": "89",
+      "Shoe": "39",
+      "Hair": "Platinum",
+      "Eyes": "Blue"
+    },
+    "work": [
+      {
+        "client": "Objet",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "sq"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "dane",
+    "name": "Dane Wolfe",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Milan · Paris",
+    "blurb": "Campaign and runway with a grounded, athletic presence and quiet gravity.",
+    "specs": {
+      "Height": "188 / 6′2″",
+      "Chest": "97",
+      "Waist": "77",
+      "Suit": "41R",
+      "Shoe": "46",
+      "Hair": "Black",
+      "Eyes": "Blue"
+    },
+    "work": [
+      {
+        "client": "PERIOD.",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "tall"
+      }
+    ]
+  },
+  {
+    "id": "noor",
+    "name": "Noor Halim",
+    "gender": "f",
+    "board": "Women — Main",
+    "cities": "London",
+    "blurb": "Editorial and runway with a still, sculptural presence the camera settles into.",
+    "specs": {
+      "Height": "181 / 5′11″",
+      "Bust": "80",
+      "Waist": "61",
+      "Hips": "91",
+      "Shoe": "41",
+      "Hair": "Platinum",
+      "Eyes": "Blue"
+    },
+    "work": [
+      {
+        "client": "PERIOD.",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "sq"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "ravi",
+    "name": "Ravi Sen",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Milan · Berlin",
+    "blurb": "Tailoring and editorial; a classic line with a modern, unfussy manner.",
+    "specs": {
+      "Height": "187 / 6′2″",
+      "Chest": "97",
+      "Waist": "77",
+      "Suit": "42R",
+      "Shoe": "44",
+      "Hair": "Platinum",
+      "Eyes": "Grey"
+    },
+    "work": [
+      {
+        "client": "Objet",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "sq"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      }
+    ]
+  },
+  {
+    "id": "priya",
+    "name": "Priya Venn",
+    "gender": "f",
+    "board": "Women — New Faces",
+    "cities": "Berlin",
+    "blurb": "Editorial and runway with a still, sculptural presence the camera settles into.",
+    "specs": {
+      "Height": "172 / 5′8″",
+      "Bust": "83",
+      "Waist": "59",
+      "Hips": "92",
+      "Shoe": "39",
+      "Hair": "Black",
+      "Eyes": "Grey"
+    },
+    "work": [
+      {
+        "client": "Objet",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "sq"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "wide"
+      }
+    ]
+  },
+  {
+    "id": "lucas",
+    "name": "Lucas Brandt",
+    "gender": "m",
+    "board": "Men — New Faces",
+    "cities": "New York",
+    "blurb": "Tailoring and editorial; a classic line with a modern, unfussy manner.",
+    "specs": {
+      "Height": "191 / 6′3″",
+      "Chest": "98",
+      "Waist": "82",
+      "Suit": "39L",
+      "Shoe": "43",
+      "Hair": "Platinum",
+      "Eyes": "Brown"
+    },
+    "work": [
+      {
+        "client": "Maison Vael",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "Objet",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "tall"
+      }
+    ]
+  },
+  {
+    "id": "elodie",
+    "name": "Elodie March",
+    "gender": "f",
+    "board": "Women — Main",
+    "cities": "London · Copenhagen",
+    "blurb": "Commercial and lifestyle — an easy, believable warmth brands book again and again.",
+    "specs": {
+      "Height": "178 / 5′10″",
+      "Bust": "82",
+      "Waist": "60",
+      "Hips": "90",
+      "Shoe": "40",
+      "Hair": "Brown",
+      "Eyes": "Hazel"
+    },
+    "work": [
+      {
+        "client": "Maison Vael",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "tall"
+      },
+      {
+        "client": "Objet",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "wide"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "sq"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "tall"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "wide"
+      }
+    ]
+  },
+  {
+    "id": "otis",
+    "name": "Otis Vale",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Copenhagen",
+    "blurb": "Campaign and runway with a grounded, athletic presence and quiet gravity.",
+    "specs": {
+      "Height": "192 / 6′4″",
+      "Chest": "100",
+      "Waist": "78",
+      "Suit": "40L",
+      "Shoe": "43",
+      "Hair": "Light brown",
+      "Eyes": "Grey"
+    },
+    "work": [
+      {
+        "client": "Objet",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "sq"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "tall"
+      }
+    ]
+  },
+  {
+    "id": "rania",
+    "name": "Rania Sol",
+    "gender": "f",
+    "board": "Women — Main",
+    "cities": "Copenhagen · London",
+    "blurb": "Editorial and runway with a still, sculptural presence the camera settles into.",
+    "specs": {
+      "Height": "179 / 5′10″",
+      "Bust": "84",
+      "Waist": "59",
+      "Hips": "93",
+      "Shoe": "39",
+      "Hair": "Black",
+      "Eyes": "Brown"
+    },
+    "work": [
+      {
+        "client": "PALL MALL",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "tall"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "wide"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "sq"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "tall"
+      }
+    ]
+  },
+  {
+    "id": "emeka",
+    "name": "Emeka Obi",
+    "gender": "m",
+    "board": "Men — New Faces",
+    "cities": "Copenhagen",
+    "blurb": "Tailoring and editorial; a classic line with a modern, unfussy manner.",
+    "specs": {
+      "Height": "190 / 6′3″",
+      "Chest": "100",
+      "Waist": "77",
+      "Suit": "39L",
+      "Shoe": "44",
+      "Hair": "Dark brown",
+      "Eyes": "Hazel"
+    },
+    "work": [
+      {
+        "client": "Maison Vael",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "Objet",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "tall"
+      }
+    ]
+  },
+  {
+    "id": "finn",
+    "name": "Finn Harlow",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Tokyo",
+    "blurb": "Strong, graphic features and a fearless way with unconventional casting.",
+    "specs": {
+      "Height": "189 / 6′2″",
+      "Chest": "101",
+      "Waist": "83",
+      "Suit": "40L",
+      "Shoe": "43",
+      "Hair": "Black",
+      "Eyes": "Grey"
+    },
+    "work": [
+      {
+        "client": "AIGRETTE",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "Objet",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "tall"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "wide"
+      }
+    ]
+  },
+  {
+    "id": "iker",
+    "name": "Iker Solano",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Berlin",
+    "blurb": "Strong, graphic features and a fearless way with unconventional casting.",
+    "specs": {
+      "Height": "191 / 6′3″",
+      "Chest": "99",
+      "Waist": "80",
+      "Suit": "40L",
+      "Shoe": "43",
+      "Hair": "Brown",
+      "Eyes": "Green"
+    },
+    "work": [
+      {
+        "client": "PALL MALL",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "sq"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      }
+    ]
+  },
+  {
+    "id": "nikolai",
+    "name": "Nikolai Brandt",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Berlin · Paris",
+    "blurb": "Campaign and runway with a grounded, athletic presence and quiet gravity.",
+    "specs": {
+      "Height": "185 / 6′1″",
+      "Chest": "99",
+      "Waist": "81",
+      "Suit": "42R",
+      "Shoe": "43",
+      "Hair": "Auburn",
+      "Eyes": "Blue"
+    },
+    "work": [
+      {
+        "client": "Sable & Cole",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "tall"
+      }
+    ]
+  },
+  {
+    "id": "tomas",
+    "name": "Tomas Reit",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Berlin",
+    "blurb": "Tailoring and editorial; a classic line with a modern, unfussy manner.",
+    "specs": {
+      "Height": "183 / 6′0″",
+      "Chest": "99",
+      "Waist": "81",
+      "Suit": "40R",
+      "Shoe": "43",
+      "Hair": "Black",
+      "Eyes": "Green"
+    },
+    "work": [
+      {
+        "client": "KENGO",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "Objet",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "zayd",
+    "name": "Zayd Amin",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Paris · London",
+    "blurb": "Tailoring and editorial; a classic line with a modern, unfussy manner.",
+    "specs": {
+      "Height": "184 / 6′0″",
+      "Chest": "96",
+      "Waist": "79",
+      "Suit": "38R",
+      "Shoe": "44",
+      "Hair": "Blonde",
+      "Eyes": "Green"
+    },
+    "work": [
+      {
+        "client": "STILL Magazine",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "tall"
+      },
+      {
+        "client": "Objet",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "wide"
+      }
+    ]
+  },
+  {
+    "id": "bo",
+    "name": "Bo Hartley",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Paris",
+    "blurb": "Campaign and runway with a grounded, athletic presence and quiet gravity.",
+    "specs": {
+      "Height": "191 / 6′3″",
+      "Chest": "96",
+      "Waist": "81",
+      "Suit": "39R",
+      "Shoe": "45",
+      "Hair": "Auburn",
+      "Eyes": "Green"
+    },
+    "work": [
+      {
+        "client": "PALL MALL",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "sq"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "tall"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "wide"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "cyrus",
+    "name": "Cyrus Dane",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Milan · Copenhagen",
+    "blurb": "Campaign and runway with a grounded, athletic presence and quiet gravity.",
+    "specs": {
+      "Height": "187 / 6′2″",
+      "Chest": "97",
+      "Waist": "78",
+      "Suit": "42L",
+      "Shoe": "45",
+      "Hair": "Platinum",
+      "Eyes": "Green"
+    },
+    "work": [
+      {
+        "client": "STILL Magazine",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "Maison Vael",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "AIGRETTE",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "tall"
+      },
+      {
+        "client": "Objet",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "wide"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "sq"
+      }
+    ]
+  },
+  {
+    "id": "matteo",
+    "name": "Matteo Ferro",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "London",
+    "blurb": "Tailoring and editorial; a classic line with a modern, unfussy manner.",
+    "specs": {
+      "Height": "184 / 6′0″",
+      "Chest": "102",
+      "Waist": "80",
+      "Suit": "39L",
+      "Shoe": "46",
+      "Hair": "Auburn",
+      "Eyes": "Hazel"
+    },
+    "work": [
+      {
+        "client": "AIGRETTE",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "KENGO",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "Objet",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "PALL MALL",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "sq"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Cover",
+        "year": "2025",
+        "shape": "tall"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Beauty",
+        "year": "2024",
+        "shape": "wide"
+      }
+    ]
+  },
+  {
+    "id": "andre",
+    "name": "Andre Lund",
+    "gender": "m",
+    "board": "Men — Main",
+    "cities": "Copenhagen",
+    "blurb": "Tailoring and editorial; a classic line with a modern, unfussy manner.",
+    "specs": {
+      "Height": "189 / 6′2″",
+      "Chest": "100",
+      "Waist": "81",
+      "Suit": "40R",
+      "Shoe": "45",
+      "Hair": "Platinum",
+      "Eyes": "Grey"
+    },
+    "work": [
+      {
+        "client": "PALL MALL",
+        "kind": "Lifestyle",
+        "year": "2023",
+        "shape": "tall"
+      },
+      {
+        "client": "Sable & Cole",
+        "kind": "Test",
+        "year": "2022",
+        "shape": "wide"
+      },
+      {
+        "client": "LOOMSTATE",
+        "kind": "Campaign",
+        "year": "2025",
+        "shape": "sq"
+      },
+      {
+        "client": "Vernier Paris",
+        "kind": "Editorial",
+        "year": "2024",
+        "shape": "tall"
+      },
+      {
+        "client": "STILL Magazine",
+        "kind": "Runway",
+        "year": "2023",
+        "shape": "wide"
+      },
+      {
+        "client": "PERIOD.",
+        "kind": "Lookbook",
+        "year": "2022",
+        "shape": "sq"
+      }
+    ]
+  }
+]
