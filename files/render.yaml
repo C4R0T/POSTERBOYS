@@ -2,6 +2,7 @@ services:
   - type: web
     name: poster-agency
     runtime: python
+    rootDir: poster-agency
     plan: starter          # persistent disks are not available on the free plan
     buildCommand: pip install -r requirements.txt
     # --workers 1 is REQUIRED: the roster lives in a module-level list, so two
