@@ -68,6 +68,7 @@ legend{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;te
       <h2>Site</h2>
       <button class="newbtn" id="settings-btn">⚙ Site settings</button>
       <button class="newbtn" id="apps-btn">✉ Applications</button>
+      <button class="newbtn" id="diag-btn">⚑ Diagnostics</button>
       <h2>Roster</h2>
       <button class="newbtn" id="new">+ New model</button>
       <div id="list"></div>
@@ -82,7 +83,17 @@ const SEED = __SEED__;
 const el = (id) => document.getElementById(id);
 let models = [], online = false, currentId = null;
 
-async function api(path, opts){ const r = await fetch(path, opts); if(!r.ok) throw new Error(r.status); return r.json(); }
+async function api(path, opts){
+  const r = await fetch(path, Object.assign({credentials:"same-origin"}, opts||{}));
+  if(!r.ok){ const e = new Error("HTTP "+r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+function failMsg(e){
+  if(e && e.status === 401) return "NOT SAVED \u2014 login expired. Reload the page and re-enter the password.";
+  if(e && e.status === 413) return "NOT SAVED \u2014 upload too large (12MB max).";
+  if(e && e.status)          return "NOT SAVED \u2014 server said HTTP " + e.status + ".";
+  return "NOT SAVED \u2014 couldn\u2019t reach the server.";
+}
 
 async function boot(){
   try{ models = await api("api/models",{cache:"no-store"}); online = true; }
@@ -113,7 +124,7 @@ function field(label, name, val, type){
   return `<div class="field"><label>${label}</label><input name="${name}" type="${type||'text'}" value="${(val||'').replace(/"/g,'&quot;')}"></div>`;
 }
 function specRow(k, v){
-  return `<div class="kv"><input class="sk" placeholder="Label" value="${(k||'').replace(/"/g,'&quot;')}"><input class="sv" placeholder="Value" value="${(v||'').replace(/"/g,'&quot;')}"><button class="mini" onclick="this.parentElement.remove()" title="remove">×</button></div>`;
+  return `<div class="kv"><input class="sk" placeholder="Label" value="${(k||'').replace(/"/g,'&quot;')}"><input class="sv" placeholder="Value" value="${(v||'').replace(/"/g,'&quot;')}"><button type="button" class="mini rm" title="remove">×</button></div>`;
 }
 function shotSlot(i, label, url){
   const bg = url ? `background-image:url('${url}')` : "";
@@ -131,7 +142,7 @@ function workRow(w){
   w = w || {client:"",kind:"",year:"",shape:"sq",image:""};
   const opt = s => `<option ${w.shape===s?"selected":""}>${s}</option>`;
   const bg = w.image ? `background-image:url('${w.image}')` : "";
-  return `<div class="wk" data-img="${(w.image||'').replace(/"/g,'&quot;')}"><div class="wthumb" style="${bg}" title="Upload image"></div><input class="wc" placeholder="Client" value="${(w.client||'').replace(/"/g,'&quot;')}"><input class="wk2" placeholder="Kind" value="${(w.kind||'').replace(/"/g,'&quot;')}"><input class="wy" placeholder="Year" value="${(w.year||'').replace(/"/g,'&quot;')}"><select class="ws">${opt("tall")}${opt("wide")}${opt("sq")}</select><button class="mini" onclick="this.closest('.wk').remove()" title="remove">×</button><input type="file" accept="image/*" class="wfile" hidden></div>`;
+  return `<div class="wk" data-img="${(w.image||'').replace(/"/g,'&quot;')}"><div class="wthumb" style="${bg}" title="Upload image"></div><input class="wc" placeholder="Client" value="${(w.client||'').replace(/"/g,'&quot;')}"><input class="wk2" placeholder="Kind" value="${(w.kind||'').replace(/"/g,'&quot;')}"><input class="wy" placeholder="Year" value="${(w.year||'').replace(/"/g,'&quot;')}"><select class="ws">${opt("tall")}${opt("wide")}${opt("sq")}</select><button type="button" class="mini rm" title="remove">×</button><input type="file" accept="image/*" class="wfile" hidden></div>`;
 }
 
 function editor(m, isNew){
@@ -166,19 +177,65 @@ function editor(m, isNew){
       </fieldset>
 
       <div class="actions">
-        <button type="submit" class="save">${isNew ? "Create" : "Save changes"}</button>
-        ${isNew ? "" : '<button type="button" class="del" id="del">Delete</button>'}
-        <span class="saved" id="saved"></span>
+        ${isNew ? '<button type="submit" class="save">Create model</button>' : '<button type="button" class="del" id="del">Delete</button>'}
+        <span class="saved" id="saved">${isNew ? "Fill in a name, then Create." : "All changes save automatically"}</span>
       </div>
     </form>`;
 }
 
+/* ---------------- autosave ---------------- */
+let saveTimer = null, editorMode = null;   // "model" | "settings" | null
+const DEBOUNCE = 700;
+
+function status(text, colour){
+  const s = el("saved");
+  if(!s) return;
+  s.style.color = colour || "#8a8a88";
+  s.textContent = text;
+}
+function scheduleSave(){
+  if(!editorMode) return;
+  status("Saving\u2026");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, DEBOUNCE);
+}
+async function saveNow(){
+  clearTimeout(saveTimer); saveTimer = null;
+  if(editorMode === "model") await persist(false);
+  else if(editorMode === "settings") await saveSettings();
+}
+async function flushSave(){                 // before leaving the current editor
+  if(saveTimer) await saveNow();
+}
+window.addEventListener("beforeunload", (e) => {
+  if(saveTimer){ e.preventDefault(); e.returnValue = ""; }
+});
+function wireAutosave(){
+  const ed = el("editor");
+  ed.addEventListener("input", scheduleSave);
+  ed.addEventListener("change", scheduleSave);
+  ed.addEventListener("click", (e) => {
+    const btn = e.target.closest(".rm");
+    if(!btn) return;
+    const row = btn.closest(".kv, .wk");
+    if(row){ row.remove(); scheduleSave(); }
+  });
+}
+
 function mount(m, isNew){
+  editorMode = null;
   el("editor").innerHTML = editor(m, isNew);
   el("addspec").addEventListener("click", () => el("specs").insertAdjacentHTML("beforeend", specRow("","")));
   el("addwork").addEventListener("click", () => { el("works").insertAdjacentHTML("beforeend", workRow(null)); wirePhotos(); });
   if(el("del")) el("del").addEventListener("click", () => remove(m.id));
-  el("form").addEventListener("submit", (e) => { e.preventDefault(); persist(isNew); });
+  const form = el("form");
+  if(isNew){
+    form.addEventListener("submit", (e) => { e.preventDefault(); persist(true); });
+  } else {
+    form.addEventListener("submit", (e) => e.preventDefault());   // Enter must not reload
+    editorMode = "model";
+    wireAutosave();
+  }
   wirePhotos();
 }
 
@@ -189,6 +246,7 @@ async function uploadImage(file){
     if(!r.ok) throw 0;
     const j = await r.json(); return j.url;
   }catch(e){
+    if(online){ alert("Image upload failed \u2014 " + (e.status===401 ? "login expired, reload the page." : "server error " + (e.status||"")) ); throw e; }
     return await new Promise(res => { const rd = new FileReader(); rd.onload = () => res(rd.result); rd.readAsDataURL(file); });
   }
 }
@@ -196,12 +254,13 @@ function wirePhotos(){
   el("editor").querySelectorAll(".slot").forEach(s => {
     const file = s.querySelector(".file");
     s.querySelector(".up").onclick = () => file.click();
-    s.querySelector(".clr").onclick = () => { s.dataset.url=""; s.querySelector(".thumb").style.backgroundImage=""; s.querySelector(".up").textContent="Upload"; };
+    s.querySelector(".clr").onclick = () => { s.dataset.url=""; s.querySelector(".thumb").style.backgroundImage=""; s.querySelector(".up").textContent="Upload"; scheduleSave(); };
     file.onchange = async () => {
       if(!file.files[0]) return;
       const up = s.querySelector(".up"); up.textContent = "\u2026";
       const url = await uploadImage(file.files[0]);
       s.dataset.url = url; s.querySelector(".thumb").style.backgroundImage = `url('${url}')`; up.textContent = "Replace"; file.value = "";
+      scheduleSave();
     };
   });
   el("editor").querySelectorAll(".wk").forEach(row => {
@@ -212,12 +271,14 @@ function wirePhotos(){
       if(!file.files[0]) return;
       const url = await uploadImage(file.files[0]);
       row.dataset.img = url; th.style.backgroundImage = `url('${url}')`; file.value = "";
+      scheduleSave();
     };
   });
 }
 
-function select(id){ currentId = id; renderList(); mount(models.find(m=>m.id===id), false); }
-function newModel(){
+async function select(id){ await flushSave(); currentId = id; renderList(); mount(models.find(m=>m.id===id), false); }
+async function newModel(){
+  await flushSave();
   currentId = null; renderList();
   mount({id:"", name:"", gender:"m", board:"Men — Main", cities:"London", blurb:"", specs:{Height:"",Chest:"",Waist:"",Suit:"",Shoe:"",Hair:"",Eyes:""}, work:[], headshots:["","","",""], email:""}, true);
 }
@@ -249,17 +310,24 @@ async function persist(isNew){
     let saved;
     if(isNew){ saved = await api("api/models",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}); models.push(saved); }
     else { saved = await api("api/models/"+currentId,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}); const i=models.findIndex(m=>m.id===currentId); models[i]=saved; }
-    currentId = saved.id; renderList(); el("saved").textContent = online ? "Saved" : "Saved locally";
+    currentId = saved.id; renderList();
+    if(isNew){ mount(saved, false); }              // now it exists -> autosave from here
+    status(online ? "Saved" : "Saved (preview only)", "#0a7d34");
   }catch(e){
-    // offline fallback: keep it in memory so the UI still works in preview
+    if(online){                       // real server rejected it — say so loudly
+      status(failMsg(e), "#a23");
+      return;
+    }
+    // preview-only fallback (opened as a file, no server behind it)
     if(isNew){ const nm = {...data, id:data.id||("model-"+(models.length+1))}; models.push(nm); currentId = nm.id; }
     else { const i=models.findIndex(m=>m.id===currentId); models[i] = {...models[i], ...data}; }
-    renderList(); el("saved").textContent = "Saved locally (offline)";
+    renderList(); status("Saved locally \u2014 preview only, NOT saved to the server");
   }
 }
 async function remove(id){
   if(!confirm("Delete this model?")) return;
-  try{ await api("api/models/"+id,{method:"DELETE"}); }catch(e){}
+  try{ await api("api/models/"+id,{method:"DELETE"}); }
+  catch(e){ if(online){ alert(failMsg(e)); return; } }
   models = models.filter(m=>m.id!==id); currentId=null; renderList();
   el("editor").innerHTML = '<p class="empty">Model deleted. Select another, or add a new one.</p>';
 }
@@ -270,6 +338,7 @@ const DEF_SETTINGS = {office:"", heightRequirement:"", applyIntro:"", emails:[]}
 let SETTINGS = null;
 
 async function openSettings(){
+  await flushSave();
   currentId = null; renderList();
   try{ SETTINGS = await api("api/settings",{cache:"no-store"}); }
   catch(e){ SETTINGS = Object.assign({}, DEF_SETTINGS); }
@@ -288,28 +357,37 @@ async function openSettings(){
         <div class="rowset" id="emails">${rows}</div>
         <button type="button" class="addrow" id="addemail">+ Add email</button>
       </fieldset>
-      <div class="actions"><button type="submit" class="save">Save settings</button><span class="saved" id="saved"></span></div>
+      <div class="actions"><span class="saved" id="saved">All changes save automatically</span></div>
     </form>`;
-  el("addemail").addEventListener("click", () => el("emails").insertAdjacentHTML("beforeend", emailRow({label:"",address:""})));
-  el("sform").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const f = e.target;
-    const emails = [...el("emails").querySelectorAll(".kv")].map(r => ({
-      label: r.querySelector(".el").value.trim(), address: r.querySelector(".ea").value.trim()
-    })).filter(x => x.label && x.address);
-    const body = {heightRequirement:f.heightRequirement.value.trim(), office:f.office.value.trim(), applyIntro:f.applyIntro.value.trim(), emails};
-    try{
-      SETTINGS = await api("api/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-      el("saved").textContent = "Saved";
-    }catch(err){ SETTINGS = Object.assign(SETTINGS||{}, body); el("saved").textContent = "Saved locally (offline)"; }
-  });
+  el("addemail").addEventListener("click", () => { el("emails").insertAdjacentHTML("beforeend", emailRow({label:"",address:""})); });
+  el("sform").addEventListener("submit", (e) => e.preventDefault());
+  editorMode = "settings";
+  wireAutosave();
+}
+
+async function saveSettings(){
+  const f = el("sform");
+  if(!f) return;
+  const emails = [...el("emails").querySelectorAll(".kv")].map(r => ({
+    label: r.querySelector(".el").value.trim(), address: r.querySelector(".ea").value.trim()
+  })).filter(x => x.label && x.address);
+  const body = {heightRequirement:f.heightRequirement.value.trim(), office:f.office.value.trim(), applyIntro:f.applyIntro.value.trim(), emails};
+  try{
+    SETTINGS = await api("api/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    status(online ? "Saved" : "Saved (preview only)", "#0a7d34");
+  }catch(err){
+    if(online){ status(failMsg(err), "#a23"); return; }
+    SETTINGS = Object.assign(SETTINGS||{}, body);
+    status("Saved locally \u2014 preview only");
+  }
 }
 function emailRow(e){
-  return `<div class="kv"><input class="el" placeholder="Label" value="${(e.label||'').replace(/"/g,'&quot;')}"><input class="ea" placeholder="address@posterboyagency.com" value="${(e.address||'').replace(/"/g,'&quot;')}"><button type="button" class="mini" onclick="this.parentElement.remove()">×</button></div>`;
+  return `<div class="kv"><input class="el" placeholder="Label" value="${(e.label||'').replace(/"/g,'&quot;')}"><input class="ea" placeholder="address@posterboyagency.com" value="${(e.address||'').replace(/"/g,'&quot;')}"><button type="button" class="mini rm">×</button></div>`;
 }
 
 /* ---------------- applications ---------------- */
 async function openApps(){
+  await flushSave(); editorMode = null;
   currentId = null; renderList();
   let items = [];
   let offline = false;
@@ -337,6 +415,27 @@ function appCard(a){
   </fieldset>`;
 }
 
+async function openDiag(){
+  await flushSave(); editorMode = null;
+  currentId = null; renderList();
+  let d = null, err = "";
+  try{ d = await api("api/health",{cache:"no-store"}); }catch(e){ err = failMsg(e); }
+  el("editor").innerHTML = d ? `
+    <h1>Diagnostics</h1>
+    <p class="hint">What the server can actually see and write.</p>
+    <dl class="contact-list" style="font-family:'Space Mono',monospace;font-size:12px">
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>Data folder</dt><dd>${d.data_dir}</dd></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>Writable</dt><dd>${d.writable ? "yes" : "NO — saves will fail"}</dd></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>Persistent disk</dt><dd>${d.persistent ? "yes" : "NO — data lost on restart"}</dd></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>models.json</dt><dd>${d.models_file_exists ? d.models_file_size + " bytes, saved " + d.models_file_modified : "not created yet"}</dd></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>Models in memory</dt><dd>${d.models_in_memory}</dd></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>Uploads stored</dt><dd>${d.uploads_count}</dd></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>Worker process</dt><dd>pid ${d.pid}</dd></div>
+    </dl>
+    <p class="hint" style="margin-top:18px">Reload this page a few times. If <b>pid</b> keeps changing, more than one worker is running and edits will appear to come and go — set the start command to use <code>--workers 1</code>.</p>`
+    : `<h1>Diagnostics</h1><p class="empty">${err}</p>`;
+}
+el("diag-btn").addEventListener("click", openDiag);
 el("settings-btn").addEventListener("click", openSettings);
 el("apps-btn").addEventListener("click", openApps);
 el("new").addEventListener("click", newModel);

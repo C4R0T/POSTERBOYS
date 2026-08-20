@@ -293,6 +293,50 @@ def api_model(mid):
         abort(404)
     return jsonify(m)
 
+# ---- diagnostics ------------------------------------------------------------
+
+@app.route("/api/health")
+@require_auth
+def api_health():
+    """Tells you whether saving can actually work on this deployment."""
+    writable = False
+    try:
+        probe = os.path.join(DATA_DIR, ".write-test")
+        with open(probe, "w") as f:
+            f.write("ok")
+        os.remove(probe)
+        writable = True
+    except Exception:
+        pass
+
+    exists = os.path.exists(DATA)
+    modified = size = None
+    if exists:
+        st = os.stat(DATA)
+        size = st.st_size
+        modified = datetime.datetime.fromtimestamp(
+            st.st_mtime, datetime.timezone.utc
+        ).isoformat(timespec="seconds")
+
+    try:
+        uploads_count = len(os.listdir(UPLOADS))
+    except Exception:
+        uploads_count = 0
+
+    return jsonify({
+        "data_dir": DATA_DIR,
+        "writable": writable,
+        # a mounted Render disk lives outside the code folder; if DATA_DIR is the
+        # repo folder, the filesystem is ephemeral and resets on every deploy
+        "persistent": os.path.abspath(DATA_DIR) != os.path.abspath(ROOT),
+        "models_file_exists": exists,
+        "models_file_size": size,
+        "models_file_modified": modified,
+        "models_in_memory": len(MODELS),
+        "uploads_count": uploads_count,
+        "pid": os.getpid(),
+    })
+
 # ---- settings ---------------------------------------------------------------
 
 @app.route("/api/settings")

@@ -1,0 +1,62 @@
+WHY ADMIN CHANGES AREN'T SAVING ON RENDER
+=========================================
+
+Open your live admin and click "Diagnostics" in the left sidebar.
+It tells you which of these it is.
+
+--------------------------------------------------------------------
+1. "Persistent disk: NO"   <-- most common
+--------------------------------------------------------------------
+Your service has no disk attached, so the filesystem is wiped on every
+deploy AND every restart (free instances restart after idling).
+Saves appear to work, then vanish.
+
+FIX (Render dashboard > your service):
+  a) Settings > Instance Type: must be Starter or higher.
+     Free instances CANNOT have a disk. This is the usual blocker.
+  b) Settings > Disks > Add Disk
+        Name:       poster-data
+        Mount path: /var/data
+        Size:       1 GB
+  c) Environment > Add Environment Variable
+        DATA_DIR = /var/data
+  d) Save and redeploy.
+
+--------------------------------------------------------------------
+2. "Worker process: pid" CHANGES when you reload Diagnostics
+--------------------------------------------------------------------
+More than one worker is running. Each holds its own copy of the roster,
+so edits land in one worker and vanish when your next request hits
+another. Classic "it saved, now it's back".
+
+FIX: Settings > Start Command, set exactly:
+  gunicorn app:app --workers 1 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT
+
+--------------------------------------------------------------------
+3. "Writable: NO"
+--------------------------------------------------------------------
+DATA_DIR points somewhere the app can't write. Check the mount path in
+Disks matches the DATA_DIR value exactly (/var/data).
+
+--------------------------------------------------------------------
+4. Save button says "NOT SAVED - login expired"
+--------------------------------------------------------------------
+Reload the page and enter the password again.
+
+--------------------------------------------------------------------
+EASIEST OPTION: deploy from render.yaml
+--------------------------------------------------------------------
+The included render.yaml already sets the plan, the disk, DATA_DIR and
+--workers 1 correctly. In Render: New > Blueprint, point it at your repo,
+and it configures all of the above for you. Then set ADMIN_PASSWORD in
+the dashboard.
+
+--------------------------------------------------------------------
+CONFIRM IT'S FIXED
+--------------------------------------------------------------------
+1. Diagnostics should show: Writable yes, Persistent disk yes.
+2. Edit a model, click Save - it must say "Saved" in green.
+   Anything red means it did NOT save, and now says why.
+3. Reload the page. The change should still be there.
+4. Redeploy the service. The change should STILL be there.
+   If it survives a redeploy, persistence is working.
