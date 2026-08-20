@@ -202,6 +202,16 @@ main{flex:1;display:flex;flex-direction:column;}
 .contact-form input,.contact-form textarea{font-family:'Inter',sans-serif;font-size:15px;color:#000;background:#f6f6f4;border:1px solid #e2e2e2;padding:12px 14px;outline:none;resize:vertical;}
 .contact-form input:focus,.contact-form textarea:focus{border-color:#000;}
 .contact-form .cta{background:#000;color:#fff;margin-top:6px;}
+.contact-form .cta[disabled]{opacity:.5;cursor:default;}
+.two-up{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.contact-form input[type=file]{background:#fff;padding:10px;font-family:'Space Mono',monospace;font-size:11px;}
+.filehint{font-family:'Inter',sans-serif;font-size:11.5px;letter-spacing:0;text-transform:none;color:#999;}
+.req{border:1px solid #000;padding:14px 16px;margin:0 0 26px;}
+.req b{display:block;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#888;font-weight:400;margin-bottom:6px;}
+.req span{font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.02em;}
+.list-h{display:block;margin:0 0 8px;}
+.contact-list + .contact-list{margin-top:22px;}
+@media(max-width:520px){ .two-up{grid-template-columns:1fr;} }
 .contact-note{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.06em;color:#555;min-height:14px;margin:4px 0 0;text-transform:none;}
 @media(max-width:720px){ .contact-cols{grid-template-columns:1fr;} }
 
@@ -228,7 +238,7 @@ main{flex:1;display:flex;flex-direction:column;}
         <span class="cnt">Coming soon</span>
       </span>
     </button>
-    <button class="lead-link" id="landing-contact">Contact</button>
+    <button class="lead-link" id="landing-contact">Apply Now</button>
   </section>
 
   <!-- SECTION SHELL -->
@@ -237,7 +247,7 @@ main{flex:1;display:flex;flex-direction:column;}
       <button class="wordmark" id="home-btn"></button>
       <span class="top-meta">Model Management — London</span>
       <span class="top-right">
-        <button class="switch" id="contact-btn">Contact</button>
+        <button class="switch" id="contact-btn">Apply</button>
         <button class="switch" id="switch"></button>
       </span>
     </header>
@@ -267,22 +277,32 @@ main{flex:1;display:flex;flex-direction:column;}
   <section id="contact" class="contactv hidden">
     <button class="back" id="contact-back">← Back</button>
     <div class="contact-inner">
-      <span class="eyebrow">Enquiries</span>
-      <h1 class="contact-title">Contact</h1>
+      <span class="eyebrow">Join the board</span>
+      <h1 class="contact-title">Apply Now</h1>
       <div class="contact-cols">
         <div class="contact-info">
-          <p class="contact-lead">For bookings, castings and press, reach the London office.</p>
-          <dl class="contact-list">
-            <div><dt>Email</dt><dd><a href="mailto:contact@posterboyagency.com">contact@posterboyagency.com</a></dd></div>
-            <div><dt>Phone</dt><dd><a href="tel:+447919979205">+44 7919 979205</a></dd></div>
-            <div><dt>Studio</dt><dd>66 Paul Street, London EC2A 4NA</dd></div>
-          </dl>
+          <p class="contact-lead" id="apply-intro"></p>
+          <div class="req" id="height-req"></div>
+          <span class="eyebrow list-h">Enquiries</span>
+          <dl class="contact-list" id="email-list"></dl>
+          <dl class="contact-list"><div><dt>Office</dt><dd id="office-line"></dd></div></dl>
         </div>
         <form class="contact-form" id="contact-form">
-          <label>Name<input name="name" required></label>
-          <label>Email<input name="email" type="email" required></label>
-          <label>Message<textarea name="message" rows="4" required></textarea></label>
-          <button type="submit" class="cta">Send enquiry <span>→</span></button>
+          <div class="two-up">
+            <label>Name<input name="name" required></label>
+            <label>Email<input name="email" type="email" required></label>
+          </div>
+          <div class="two-up">
+            <label>Height<input name="height" placeholder="e.g. 6′1″ / 185cm" required></label>
+            <label>Location<input name="location" placeholder="City"></label>
+          </div>
+          <label>Instagram<input name="instagram" placeholder="@handle"></label>
+          <label>Photos
+            <input type="file" name="photos" id="apply-files" accept="image/*,.pdf" multiple>
+            <span class="filehint" id="file-hint">Headshot and full-length. JPG, PNG or PDF — up to 12MB each.</span>
+          </label>
+          <label>Message<textarea name="message" rows="3"></textarea></label>
+          <button type="submit" class="cta" id="apply-submit">Submit application <span>→</span></button>
           <p class="contact-note" id="contact-note"></p>
         </form>
       </div>
@@ -298,6 +318,35 @@ const el = (id) => document.getElementById(id);
 const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let MODELS = [], ROSTER = [], section = null, active = -1, view = "landing", wired = false;
+
+const DEFAULT_SETTINGS = {
+  office: "66 Paul Street, London EC2A 4NA",
+  heightRequirement: "Minimum height 5\u203211\u2033 (180cm)",
+  applyIntro: "We review every application. Send recent, unedited photographs \u2014 a headshot and a full-length shot are enough to start.",
+  emails: [
+    {label:"Brand partnerships", address:"bookings@posterboyagency.com"},
+    {label:"Submissions",        address:"submissions@posterboyagency.com"},
+    {label:"General enquiry",    address:"contact@posterboyagency.com"},
+    {label:"PR and press",       address:"press@posterboyagency.com"}
+  ]
+};
+let SETTINGS = DEFAULT_SETTINGS;
+
+async function loadSettings(){
+  try{
+    const r = await fetch("api/settings",{cache:"no-store"});
+    if(r.ok){ SETTINGS = Object.assign({}, DEFAULT_SETTINGS, await r.json()); }
+  }catch(e){}
+  renderSettings();
+}
+function renderSettings(){
+  el("apply-intro").textContent = SETTINGS.applyIntro || "";
+  el("height-req").innerHTML = SETTINGS.heightRequirement
+    ? `<b>Height requirement</b><span>${SETTINGS.heightRequirement}</span>` : "";
+  el("office-line").textContent = SETTINGS.office || "";
+  el("email-list").innerHTML = (SETTINGS.emails||[]).map(e =>
+    `<div><dt>${e.label}</dt><dd><a href="mailto:${e.address}">${e.address}</a></dd></div>`).join("");
+}
 
 async function load(){
   try{ const r = await fetch("api/models",{cache:"no-store"}); if(!r.ok) throw 0;
@@ -507,6 +556,7 @@ function openModel(id){
   const m = idx>=0 ? ROSTER[idx] : MODELS.find(x=>x.id===id); if(!m) return;
   view="model";
   const handle = handleFor(section, idx>=0?idx:0);
+  const bookEmail = m.email || ((m.name||"").trim().split(" ")[0].toLowerCase().replace(/[^a-z0-9]/g,"") || "bookings") + "@posterboyagency.com";
   el("page").innerHTML = `
     <button class="back" id="back">← Roster</button>
     <div class="page-head">
@@ -518,7 +568,7 @@ function openModel(id){
     <div class="page-body">
       <aside class="aside">
         <dl class="spec" style="grid-template-columns:1fr;">${specRows(m.specs)}</dl>
-        <div class="booking"><span class="eyebrow">Booking</span><p><a href="mailto:contact@posterboyagency.com">contact@posterboyagency.com</a></p><p><a href="tel:+447919979205">+44 7919 979205</a></p></div>
+        <div class="booking"><span class="eyebrow">Booking</span><p><a href="mailto:${bookEmail}">${bookEmail}</a></p></div>
       </aside>
       <div class="grid">
         ${m.work.map((w)=>`<figure class="item ${w.shape}"><div class="frame">${w.image?`<img src="${w.image}" alt="${m.name} \u2014 ${w.client}">`:""}</div>
@@ -537,11 +587,20 @@ el("contact-btn").addEventListener("click", openContact);
 el("landing-contact").addEventListener("click", openContact);
 el("dev-back").addEventListener("click", toLanding);
 el("contact-back").addEventListener("click", contactBack);
-el("contact-form").addEventListener("submit", (e) => {
+el("contact-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const f = e.target;
-  el("contact-note").textContent = "Thanks \u2014 we\u2019ll reply to " + (f.email.value || "your email") + " shortly.";
-  f.reset();
+  const f = e.target, note = el("contact-note"), btn = el("apply-submit");
+  const fd = new FormData(f);
+  btn.disabled = true; note.textContent = "Sending\u2026";
+  try{
+    const r = await fetch("api/apply", {method:"POST", body:fd});
+    if(!r.ok) throw new Error(r.status===413 ? "Files too large \u2014 keep each under 12MB." : "Something went wrong.");
+    const j = await r.json();
+    note.textContent = "Thanks \u2014 application received" + (j.files ? " with " + j.files + " file(s)." : ".") + " We\u2019ll be in touch at " + (f.email.value||"your email") + ".";
+    f.reset();
+  }catch(err){
+    note.textContent = (err.message||"Couldn\u2019t send.") + " You can also email submissions@posterboyagency.com directly.";
+  }finally{ btn.disabled = false; }
 });
 document.addEventListener("keydown", (e)=>{
   if(e.key!=="Escape") return;
@@ -550,7 +609,7 @@ document.addEventListener("keydown", (e)=>{
   else if(view==="dev" || view==="home"){ toLanding(); }
 });
 
-(async function init(){ MODELS = await load(); })();
+(async function init(){ MODELS = await load(); loadSettings(); })();
 </script>
 </body>
 </html>

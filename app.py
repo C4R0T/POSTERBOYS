@@ -156,6 +156,7 @@ def generate_models():
     return models
 
 import json
+import datetime
 
 # ---- app --------------------------------------------------------------------
 
@@ -166,10 +167,54 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 # wipes it.
 DATA_DIR = os.environ.get("DATA_DIR", ROOT)
 DATA = os.path.join(DATA_DIR, "models.json")
+SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
+APPS_FILE = os.path.join(DATA_DIR, "applications.json")
 UPLOADS = os.path.join(DATA_DIR, "uploads")
 os.makedirs(UPLOADS, exist_ok=True)
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024          # 12 MB per upload
 ALLOWED_EXT = {"png", "jpg", "jpeg", "webp", "gif"}
+APPLY_EXT = ALLOWED_EXT | {"pdf", "heic"}
+
+# ---- site settings (editable in admin) --------------------------------------
+
+DOMAIN = "posterboyagency.com"
+
+DEFAULT_SETTINGS = {
+    "office": "66 Paul Street, London EC2A 4NA",
+    "heightRequirement": "Minimum height 5'11\" (180cm)",
+    "applyIntro": "We review every application. Send recent, unedited photographs \u2014 a headshot and a full-length shot are enough to start.",
+    "emails": [
+        {"label": "Brand partnerships", "address": "bookings@" + DOMAIN},
+        {"label": "Submissions", "address": "submissions@" + DOMAIN},
+        {"label": "General enquiry", "address": "contact@" + DOMAIN},
+        {"label": "PR and press", "address": "press@" + DOMAIN},
+    ],
+}
+
+def save_settings(s):
+    with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
+        json.dump(s, f, ensure_ascii=False, indent=2)
+
+def load_settings():
+    if os.path.exists(SETTINGS_FILE):
+        try:
+            with open(SETTINGS_FILE, encoding="utf-8") as f:
+                stored = json.load(f)
+            merged = dict(DEFAULT_SETTINGS)
+            merged.update(stored)
+            return merged
+        except Exception:
+            pass
+    save_settings(DEFAULT_SETTINGS)
+    return dict(DEFAULT_SETTINGS)
+
+SETTINGS = load_settings()
+
+def default_email(name):
+    """firstname@posterboyagency.com from a model's name."""
+    first = (name or "").strip().split(" ")[0].lower()
+    keep = "".join(ch for ch in first if ch.isalnum())
+    return (keep or "bookings") + "@" + DOMAIN
 
 # ---- persistent store (so admin edits survive restarts) ---------------------
 
@@ -189,13 +234,23 @@ def load_store():
     return models
 
 MODELS = load_store()
+
+# backfill a personalised booking address for models saved before this field existed
+_changed = False
+for _m in MODELS:
+    if not _m.get("email"):
+        _m["email"] = default_email(_m.get("name"))
+        _changed = True
+if _changed:
+    save_store(MODELS)
+
 BY_ID = {}
 def reindex():
     global BY_ID
     BY_ID = {m["id"]: m for m in MODELS}
 reindex()
 
-EDITABLE = ("name", "board", "cities", "blurb", "gender", "specs", "work", "headshots")
+EDITABLE = ("name", "board", "cities", "blurb", "gender", "specs", "work", "headshots", "email")
 
 # ---- admin auth -------------------------------------------------------------
 
@@ -237,6 +292,84 @@ def api_model(mid):
     if not m:
         abort(404)
     return jsonify(m)
+
+# ---- settings ---------------------------------------------------------------
+
+@app.route("/api/settings")
+def api_settings():
+    return jsonify(SETTINGS)
+
+@app.route("/api/settings", methods=["PUT"])
+@require_auth
+def api_settings_update():
+    data = request.get_json(force=True, silent=True) or {}
+    for k in ("office", "heightRequirement", "applyIntro", "emails"):
+        if k in data:
+            SETTINGS[k] = data[k]
+    save_settings(SETTINGS)
+    return jsonify(SETTINGS)
+
+# ---- applications (from the public Apply form) ------------------------------
+
+def load_apps():
+    if os.path.exists(APPS_FILE):
+        try:
+            with open(APPS_FILE, encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return []
+
+def save_apps(items):
+    with open(APPS_FILE, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False, indent=2)
+
+@app.route("/api/apply", methods=["POST"])
+def api_apply():
+    form = request.form
+    name = (form.get("name") or "").strip()
+    email = (form.get("email") or "").strip()
+    if not name or not email:
+        abort(400)
+
+    saved = []
+    for f in request.files.getlist("photos"):
+        if not f or not f.filename:
+            continue
+        ext = f.filename.rsplit(".", 1)[-1].lower() if "." in f.filename else ""
+        if ext not in APPLY_EXT:
+            continue
+        fname = uuid.uuid4().hex + "." + ext
+        f.save(os.path.join(UPLOADS, fname))
+        saved.append({"url": "/uploads/" + fname, "name": f.filename})
+
+    item = {
+        "id": uuid.uuid4().hex[:12],
+        "received": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "name": name,
+        "email": email,
+        "height": (form.get("height") or "").strip(),
+        "location": (form.get("location") or "").strip(),
+        "instagram": (form.get("instagram") or "").strip(),
+        "message": (form.get("message") or "").strip(),
+        "files": saved,
+    }
+    items = load_apps()
+    items.insert(0, item)
+    save_apps(items)
+    return jsonify({"ok": True, "id": item["id"], "files": len(saved)}), 201
+
+@app.route("/api/applications")
+@require_auth
+def api_applications():
+    return jsonify(load_apps())
+
+@app.route("/api/applications/<aid>", methods=["DELETE"])
+@require_auth
+def api_application_delete(aid):
+    items = [a for a in load_apps() if a.get("id") != aid]
+    save_apps(items)
+    return jsonify({"deleted": aid})
 
 # ---- images -----------------------------------------------------------------
 
@@ -289,6 +422,7 @@ def api_create():
         "specs": data.get("specs", {}),
         "work": data.get("work", []),
         "headshots": data.get("headshots", []),
+        "email": data.get("email") or default_email(data.get("name")),
     }
     MODELS.append(model)
     reindex()

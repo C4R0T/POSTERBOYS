@@ -65,6 +65,9 @@ legend{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;te
   </div>
   <div class="wrap">
     <aside class="side">
+      <h2>Site</h2>
+      <button class="newbtn" id="settings-btn">⚙ Site settings</button>
+      <button class="newbtn" id="apps-btn">✉ Applications</button>
       <h2>Roster</h2>
       <button class="newbtn" id="new">+ New model</button>
       <div id="list"></div>
@@ -145,6 +148,7 @@ function editor(m, isNew){
       </div>
       ${isNew ? field("ID (url slug)","id",m.id) : ""}
       <div class="two">${field("Board","board",m.board)}${field("Cities","cities",m.cities)}</div>
+      <div class="field"><label>Booking email (shown on their page)</label><input name="email" value="${(m.email||'').replace(/"/g,'&quot;')}" placeholder="firstname@posterboyagency.com"></div>
       <div class="field"><label>Blurb</label><textarea name="blurb" rows="3">${m.blurb||""}</textarea></div>
 
       <fieldset><legend>Photos — 1 main + 3</legend>
@@ -215,7 +219,7 @@ function wirePhotos(){
 function select(id){ currentId = id; renderList(); mount(models.find(m=>m.id===id), false); }
 function newModel(){
   currentId = null; renderList();
-  mount({id:"", name:"", gender:"m", board:"Men — Main", cities:"London", blurb:"", specs:{Height:"",Chest:"",Waist:"",Suit:"",Shoe:"",Hair:"",Eyes:""}, work:[], headshots:["","","",""]}, true);
+  mount({id:"", name:"", gender:"m", board:"Men — Main", cities:"London", blurb:"", specs:{Height:"",Chest:"",Waist:"",Suit:"",Shoe:"",Hair:"",Eyes:""}, work:[], headshots:["","","",""], email:""}, true);
 }
 
 function gather(){
@@ -233,7 +237,7 @@ function gather(){
   });
   const headshots = [...el("shots").querySelectorAll(".slot")].map(s => s.dataset.url || "");
   return {
-    name:f.name.value.trim(), gender:f.gender.value, board:f.board.value.trim(),
+    name:f.name.value.trim(), gender:f.gender.value, board:f.board.value.trim(), email:f.email.value.trim(),
     cities:f.cities.value.trim(), blurb:f.blurb.value.trim(), specs, work, headshots,
     id:(f.id ? f.id.value.trim() : undefined)
   };
@@ -260,6 +264,81 @@ async function remove(id){
   el("editor").innerHTML = '<p class="empty">Model deleted. Select another, or add a new one.</p>';
 }
 
+
+/* ---------------- site settings ---------------- */
+const DEF_SETTINGS = {office:"", heightRequirement:"", applyIntro:"", emails:[]};
+let SETTINGS = null;
+
+async function openSettings(){
+  currentId = null; renderList();
+  try{ SETTINGS = await api("api/settings",{cache:"no-store"}); }
+  catch(e){ SETTINGS = Object.assign({}, DEF_SETTINGS); }
+  const rows = (SETTINGS.emails||[]).map(emailRow).join("");
+  el("editor").innerHTML = `
+    <h1>Site settings</h1>
+    <p class="hint">Shown on the Apply Now page.</p>
+    <form id="sform">
+      <div class="field"><label>Height requirement</label>
+        <input name="heightRequirement" value="${(SETTINGS.heightRequirement||'').replace(/"/g,'&quot;')}" placeholder="Minimum height 5&#8242;11&#8243; (180cm)"></div>
+      <div class="field"><label>Office address</label>
+        <input name="office" value="${(SETTINGS.office||'').replace(/"/g,'&quot;')}"></div>
+      <div class="field"><label>Apply intro text</label>
+        <textarea name="applyIntro" rows="3">${SETTINGS.applyIntro||""}</textarea></div>
+      <fieldset><legend>Enquiry emails</legend>
+        <div class="rowset" id="emails">${rows}</div>
+        <button type="button" class="addrow" id="addemail">+ Add email</button>
+      </fieldset>
+      <div class="actions"><button type="submit" class="save">Save settings</button><span class="saved" id="saved"></span></div>
+    </form>`;
+  el("addemail").addEventListener("click", () => el("emails").insertAdjacentHTML("beforeend", emailRow({label:"",address:""})));
+  el("sform").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const emails = [...el("emails").querySelectorAll(".kv")].map(r => ({
+      label: r.querySelector(".el").value.trim(), address: r.querySelector(".ea").value.trim()
+    })).filter(x => x.label && x.address);
+    const body = {heightRequirement:f.heightRequirement.value.trim(), office:f.office.value.trim(), applyIntro:f.applyIntro.value.trim(), emails};
+    try{
+      SETTINGS = await api("api/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      el("saved").textContent = "Saved";
+    }catch(err){ SETTINGS = Object.assign(SETTINGS||{}, body); el("saved").textContent = "Saved locally (offline)"; }
+  });
+}
+function emailRow(e){
+  return `<div class="kv"><input class="el" placeholder="Label" value="${(e.label||'').replace(/"/g,'&quot;')}"><input class="ea" placeholder="address@posterboyagency.com" value="${(e.address||'').replace(/"/g,'&quot;')}"><button type="button" class="mini" onclick="this.parentElement.remove()">×</button></div>`;
+}
+
+/* ---------------- applications ---------------- */
+async function openApps(){
+  currentId = null; renderList();
+  let items = [];
+  let offline = false;
+  try{ items = await api("api/applications",{cache:"no-store"}); }
+  catch(e){ offline = true; }
+  el("editor").innerHTML = `
+    <h1>Applications</h1>
+    <p class="hint">${offline ? "Only available when the site is running on the server." : (items.length ? items.length + " received" : "No applications yet.")}</p>
+    <div id="applist">${items.map(appCard).join("")}</div>`;
+  el("applist").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
+    if(!confirm("Delete this application?")) return;
+    try{ await api("api/applications/"+b.dataset.del,{method:"DELETE"}); }catch(e){}
+    openApps();
+  }));
+}
+function appCard(a){
+  const files = (a.files||[]).map(f => `<a href="${f.url}" target="_blank">${f.name||"file"}</a>`).join(" · ") || "—";
+  return `<fieldset><legend>${a.received ? a.received.replace("T"," ").replace("+00:00","") : ""}</legend>
+    <p style="margin:0 0 8px"><strong>${a.name||""}</strong> — <a href="mailto:${a.email}">${a.email||""}</a></p>
+    <p style="margin:0 0 8px;font-family:'Space Mono',monospace;font-size:12px;color:#555">
+      Height: ${a.height||"—"} · Location: ${a.location||"—"} · IG: ${a.instagram||"—"}</p>
+    ${a.message ? `<p style="margin:0 0 8px">${a.message}</p>` : ""}
+    <p style="margin:0 0 10px;font-size:13px">Files: ${files}</p>
+    <button type="button" class="del" data-del="${a.id}">Delete</button>
+  </fieldset>`;
+}
+
+el("settings-btn").addEventListener("click", openSettings);
+el("apps-btn").addEventListener("click", openApps);
 el("new").addEventListener("click", newModel);
 boot();
 </script>
