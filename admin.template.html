@@ -216,6 +216,9 @@ async function saveNow(){
   try{
     if(editorMode === "model") await persist(false);
     else if(editorMode === "settings") await saveSettings();
+  }catch(err){
+    status("NOT SAVED \u2014 " + (err && err.message ? err.message : "unexpected error"), "#a23");
+    console.error("save failed:", err);
   }finally{
     saveInFlight = false;
     if(saveAgain){ saveAgain = false; saveNow(); }   // pick up edits made mid-save
@@ -326,6 +329,9 @@ async function newModel(){
 
 function gather(){
   const f = el("form");
+  // NB: f.name / f.id would return the form element's own properties, not the
+  // fields. Always read through f.elements.
+  const val = (n) => { const c = f.elements[n]; return c && typeof c.value === "string" ? c.value.trim() : ""; };
   const specs = {};
   el("specs").querySelectorAll(".kv").forEach(r => {
     const k = r.querySelector(".sk").value.trim(); const v = r.querySelector(".sv").value.trim();
@@ -338,10 +344,11 @@ function gather(){
     work.push({client, kind:r.querySelector(".wk2").value.trim(), year:r.querySelector(".wy").value.trim(), shape:r.querySelector(".ws").value, image:(r.dataset.img||"")});
   });
   const headshots = [...el("shots").querySelectorAll(".slot")].map(s => s.dataset.url || "");
+  const idField = f.elements["id"];
   return {
-    name:f.name.value.trim(), gender:f.gender.value, board:f.board.value.trim(), email:f.email.value.trim(),
-    cities:f.cities.value.trim(), blurb:f.blurb.value.trim(), specs, work, headshots,
-    id:(f.id ? f.id.value.trim() : undefined)
+    name: val("name"), gender: val("gender"), board: val("board"), email: val("email"),
+    cities: val("cities"), blurb: val("blurb"), specs, work, headshots,
+    id: (idField && typeof idField.value === "string") ? idField.value.trim() : undefined
   };
 }
 
@@ -412,7 +419,8 @@ async function saveSettings(){
   const emails = [...el("emails").querySelectorAll(".kv")].map(r => ({
     label: r.querySelector(".el").value.trim(), address: r.querySelector(".ea").value.trim()
   })).filter(x => x.label && x.address);
-  const body = {heightRequirement:f.heightRequirement.value.trim(), office:f.office.value.trim(), applyIntro:f.applyIntro.value.trim(), emails};
+  const sval = (n) => { const c = f.elements[n]; return c && typeof c.value === "string" ? c.value.trim() : ""; };
+  const body = {heightRequirement: sval("heightRequirement"), office: sval("office"), applyIntro: sval("applyIntro"), emails};
   try{
     SETTINGS = await api("api/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     status(online ? "Saved" : "Saved (preview only)", "#0a7d34");
