@@ -83,12 +83,20 @@ const SEED = __SEED__;
 const el = (id) => document.getElementById(id);
 let models = [], online = false, currentId = null;
 
-async function api(path, opts){
-  const r = await fetch(path, Object.assign({credentials:"same-origin"}, opts||{}));
-  if(!r.ok){ const e = new Error("HTTP "+r.status); e.status = r.status; throw e; }
-  return r.json();
+async function api(path, opts, timeoutMs){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs || 20000);
+  try{
+    const r = await fetch(path, Object.assign({credentials:"same-origin", signal:ctl.signal}, opts||{}));
+    if(!r.ok){ const e = new Error("HTTP "+r.status); e.status = r.status; throw e; }
+    return await r.json();
+  }catch(e){
+    if(e.name === "AbortError"){ const t2 = new Error("timeout"); t2.timeout = true; throw t2; }
+    throw e;
+  }finally{ clearTimeout(timer); }
 }
 function failMsg(e){
+  if(e && e.timeout)         return "NOT SAVED \u2014 the server didn\u2019t respond. Check your connection and try again.";
   if(e && e.status === 401) return "NOT SAVED \u2014 login expired. Reload the page and re-enter the password.";
   if(e && e.status === 413) return "NOT SAVED \u2014 upload too large (12MB max).";
   if(e && e.status)          return "NOT SAVED \u2014 server said HTTP " + e.status + ".";
@@ -199,21 +207,31 @@ function scheduleSave(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, DEBOUNCE);
 }
+let saveInFlight = false, saveAgain = false;
 async function saveNow(){
   clearTimeout(saveTimer); saveTimer = null;
-  if(editorMode === "model") await persist(false);
-  else if(editorMode === "settings") await saveSettings();
+  if(!editorMode) return;
+  if(saveInFlight){ saveAgain = true; return; }      // queue instead of racing
+  saveInFlight = true;
+  try{
+    if(editorMode === "model") await persist(false);
+    else if(editorMode === "settings") await saveSettings();
+  }finally{
+    saveInFlight = false;
+    if(saveAgain){ saveAgain = false; saveNow(); }   // pick up edits made mid-save
+  }
 }
 async function flushSave(){                 // before leaving the current editor
-  if(saveTimer) await saveNow();
+  if(saveTimer || saveInFlight) await saveNow();
 }
 window.addEventListener("beforeunload", (e) => {
   if(saveTimer){ e.preventDefault(); e.returnValue = ""; }
 });
 function wireAutosave(){
   const ed = el("editor");
-  ed.addEventListener("input", scheduleSave);
-  ed.addEventListener("change", scheduleSave);
+  ed.addEventListener("input", (e) => { if(e.target.type !== "file") scheduleSave(); });
+  // file inputs save themselves once the upload finishes, not when the file is picked
+  ed.addEventListener("change", (e) => { if(e.target.type !== "file") scheduleSave(); });
   ed.addEventListener("click", (e) => {
     const btn = e.target.closest(".rm");
     if(!btn) return;
@@ -242,11 +260,17 @@ function mount(m, isNew){
 async function uploadImage(file){
   try{
     const fd = new FormData(); fd.append("file", file);
-    const r = await fetch("api/upload", {method:"POST", body:fd});
-    if(!r.ok) throw 0;
-    const j = await r.json(); return j.url;
+    const j = await api("api/upload", {method:"POST", body:fd}, 120000);   // 2 min for big photos
+    return j.url;
   }catch(e){
-    if(online){ alert("Image upload failed \u2014 " + (e.status===401 ? "login expired, reload the page." : "server error " + (e.status||"")) ); throw e; }
+    if(online){
+      const why = e.timeout      ? "the server didn\u2019t respond (large file or slow connection)."
+                : e.status === 401 ? "login expired \u2014 reload the page and re-enter the password."
+                : e.status === 413 ? "that file is too large (12MB max)."
+                : e.status        ? "server error " + e.status + "."
+                :                   "couldn\u2019t reach the server.";
+      throw new Error("Upload failed \u2014 " + why);
+    }
     return await new Promise(res => { const rd = new FileReader(); rd.onload = () => res(rd.result); rd.readAsDataURL(file); });
   }
 }
@@ -257,10 +281,22 @@ function wirePhotos(){
     s.querySelector(".clr").onclick = () => { s.dataset.url=""; s.querySelector(".thumb").style.backgroundImage=""; s.querySelector(".up").textContent="Upload"; scheduleSave(); };
     file.onchange = async () => {
       if(!file.files[0]) return;
-      const up = s.querySelector(".up"); up.textContent = "\u2026";
-      const url = await uploadImage(file.files[0]);
-      s.dataset.url = url; s.querySelector(".thumb").style.backgroundImage = `url('${url}')`; up.textContent = "Replace"; file.value = "";
-      scheduleSave();
+      const up = s.querySelector(".up"), had = s.dataset.url;
+      up.textContent = "\u2026"; up.disabled = true;
+      status("Uploading photo\u2026");
+      try{
+        const url = await uploadImage(file.files[0]);
+        s.dataset.url = url;
+        s.querySelector(".thumb").style.backgroundImage = `url('${url}')`;
+        saveNow();                                   // save straight away, no debounce wait
+      }catch(err){
+        status(err.message || "Upload failed", "#a23");
+      }finally{
+        up.disabled = false;
+        up.textContent = s.dataset.url ? "Replace" : "Upload";
+        file.value = "";
+        if(!s.dataset.url && had) s.querySelector(".thumb").style.backgroundImage = "";
+      }
     };
   });
   el("editor").querySelectorAll(".wk").forEach(row => {
@@ -269,9 +305,14 @@ function wirePhotos(){
     th.onclick = () => file.click();
     file.onchange = async () => {
       if(!file.files[0]) return;
-      const url = await uploadImage(file.files[0]);
-      row.dataset.img = url; th.style.backgroundImage = `url('${url}')`; file.value = "";
-      scheduleSave();
+      th.style.opacity = ".4"; status("Uploading image\u2026");
+      try{
+        const url = await uploadImage(file.files[0]);
+        row.dataset.img = url; th.style.backgroundImage = `url('${url}')`;
+        saveNow();
+      }catch(err){
+        status(err.message || "Upload failed", "#a23");
+      }finally{ th.style.opacity = ""; file.value = ""; }
     };
   });
 }
