@@ -157,7 +157,8 @@ main{flex:1;display:flex;flex-direction:column;}
 .load.out{opacity:0;pointer-events:none;}
 .mgrid{position:absolute;top:0;left:0;width:100%;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:8px;padding:8px;will-change:transform;}
 .mgrid.run{animation:scrollgrid var(--dur) cubic-bezier(.45,.05,.25,1) forwards;}
-@keyframes scrollgrid{from{transform:translateY(0);}to{transform:translateY(calc(-100% + 100vh));}}
+@keyframes scrollgrid{from{transform:translateY(0);}to{transform:translateY(var(--shift,0px));}}
+.mgrid.center{top:50%;transform:translateY(-50%);}
 .mframe{position:relative;height:clamp(210px,40vh,400px);display:flex;align-items:center;justify-content:center;}
 .load.t-boys .mframe{background:rgba(255,255,255,.055);outline:1px solid rgba(255,255,255,.13);outline-offset:-1px;}
 .load.t-girls .mframe{background:rgba(0,0,0,.045);outline:1px solid rgba(0,0,0,.11);outline-offset:-1px;}
@@ -227,7 +228,7 @@ main{flex:1;display:flex;flex-direction:column;}
         <span class="poster">Poster</span>
         <span class="grand">BOYS</span>
         <span class="enter">Enter →</span>
-        <span class="cnt">20 models</span>
+        <span class="cnt" id="cnt-boys"></span>
       </span>
     </button>
     <button class="half girls" data-go="f">
@@ -235,7 +236,7 @@ main{flex:1;display:flex;flex-direction:column;}
         <span class="poster">Poster</span>
         <span class="grand">GIRLS</span>
         <span class="enter">In development</span>
-        <span class="cnt">Coming soon</span>
+        <span class="cnt" id="cnt-girls">Coming soon</span>
       </span>
     </button>
     <button class="lead-link" id="landing-contact">Apply Now</button>
@@ -383,16 +384,31 @@ function enter(g){
 function montage(g, done){
   const list = ROSTER;
   const loadEl = el("load");
-  const dur = prefersReduced ? 0.25 : Math.min(3.0, Math.ceil(list.length / 4) * 0.55 + 1.0);
+  const n = list.length;
+  const cols = n <= 4 ? 2 : (n <= 9 ? 3 : 4);
+  const rows = Math.ceil(n / cols);
+  const dur = prefersReduced ? 0.25 : Math.max(1.2, Math.min(3.5, rows * 0.5 + 0.9));
   loadEl.className = "load " + (g==="m" ? "t-boys" : "t-girls");
   loadEl.style.setProperty("--dur", dur + "s");
-  const cols = 4;
   loadEl.style.setProperty("--cols", cols);
   loadEl.innerHTML =
     `<div class="mgrid run" style="--cols:${cols}">` +
     list.map((m,i)=>{ const u=(m.headshots&&m.headshots[0])||""; return `<div class="mframe"${u?` style="background-image:url('${u}');background-size:cover;background-position:center;"`:""}><span class="mnum">${String(i+1).padStart(2,"0")}</span></div>`; }).join("") +
     `</div><div class="mword">${label(g)}</div>`;
   loadEl.classList.remove("hidden");
+
+  // measure the grid and scroll by exactly what's off-screen (never downward)
+  const grid = loadEl.querySelector(".mgrid");
+  if(grid){
+    const gridH = grid.getBoundingClientRect().height;
+    const shift = Math.min(0, window.innerHeight - gridH);
+    loadEl.style.setProperty("--shift", shift + "px");
+    if(shift === 0){                    // grid fits on screen: centre it, no scroll
+      grid.classList.remove("run");
+      grid.classList.add("center");
+    }
+  }
+
   const total = prefersReduced ? 250 : (dur * 1000 + 180);
   setTimeout(() => {
     document.body.dataset.section = g==="m" ? "boys" : "girls";
@@ -609,7 +625,12 @@ document.addEventListener("keydown", (e)=>{
   else if(view==="dev" || view==="home"){ toLanding(); }
 });
 
-(async function init(){ MODELS = await load(); loadSettings(); })();
+(async function init(){
+  MODELS = await load();
+  const boys = MODELS.filter(m=>m.gender==="m").length;
+  el("cnt-boys").textContent = boys + (boys===1 ? " model" : " models");
+  loadSettings();
+})();
 </script>
 </body>
 </html>
