@@ -157,6 +157,9 @@ def generate_models():
 
 import json
 import datetime
+import smtplib
+import threading
+from email.message import EmailMessage
 
 # ---- app --------------------------------------------------------------------
 
@@ -171,7 +174,9 @@ SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 APPS_FILE = os.path.join(DATA_DIR, "applications.json")
 UPLOADS = os.path.join(DATA_DIR, "uploads")
 os.makedirs(UPLOADS, exist_ok=True)
-app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024          # 12 MB per upload
+# No upload size cap. Note: your host may still enforce its own request limit,
+# and very large files fill the disk and slow the site for visitors.
+app.config["MAX_CONTENT_LENGTH"] = None
 ALLOWED_EXT = {"png", "jpg", "jpeg", "webp", "gif"}
 APPLY_EXT = ALLOWED_EXT | {"pdf", "heic"}
 
@@ -180,6 +185,7 @@ APPLY_EXT = ALLOWED_EXT | {"pdf", "heic"}
 DOMAIN = "posterboyagency.com"
 
 DEFAULT_SETTINGS = {
+    "notifyEmail": "submissions@" + DOMAIN,   # where new applications are emailed
     "office": "66 Paul Street, London EC2A 4NA",
     "heightRequirement": "Minimum height 5'11\" (180cm)",
     "applyIntro": "We review every application. Send recent, unedited photographs \u2014 a headshot and a full-length shot are enough to start.",
@@ -335,6 +341,7 @@ def api_health():
         "models_in_memory": len(MODELS),
         "uploads_count": uploads_count,
         "pid": os.getpid(),
+        "email_configured": mail_configured(),
     })
 
 # ---- settings ---------------------------------------------------------------
@@ -347,11 +354,66 @@ def api_settings():
 @require_auth
 def api_settings_update():
     data = request.get_json(force=True, silent=True) or {}
-    for k in ("office", "heightRequirement", "applyIntro", "emails"):
+    for k in ("office", "heightRequirement", "applyIntro", "emails", "notifyEmail"):
         if k in data:
             SETTINGS[k] = data[k]
     save_settings(SETTINGS)
     return jsonify(SETTINGS)
+
+# ---- email notifications ----------------------------------------------------
+# Configure with environment variables; if they're absent, applications are still
+# saved and the site behaves normally - only the email is skipped.
+SMTP_HOST = os.environ.get("SMTP_HOST", "")
+SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
+SMTP_USER = os.environ.get("SMTP_USER", "")
+SMTP_PASS = os.environ.get("SMTP_PASS", "")
+SMTP_FROM = os.environ.get("SMTP_FROM", SMTP_USER)
+
+def mail_configured():
+    return bool(SMTP_HOST and SMTP_USER and SMTP_PASS)
+
+def _send(to_addr, subject, body, reply_to=None):
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = SMTP_FROM or SMTP_USER
+    msg["To"] = to_addr
+    if reply_to:
+        msg["Reply-To"] = reply_to
+    msg.set_content(body)
+    if SMTP_PORT == 465:
+        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=20) as s:
+            s.login(SMTP_USER, SMTP_PASS)
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20) as s:
+            s.ehlo()
+            if s.has_extn("starttls"):        # most providers on 587; skip if unsupported
+                s.starttls()
+                s.ehlo()
+            if SMTP_USER and SMTP_PASS and s.has_extn("auth"):
+                s.login(SMTP_USER, SMTP_PASS)
+            s.send_message(msg)
+
+def notify_application(item, base_url):
+    """Emailed in a background thread so the applicant never waits on SMTP."""
+    if not mail_configured():
+        return
+    to_addr = SETTINGS.get("notifyEmail") or ("submissions@" + DOMAIN)
+    files = "\n".join(base_url.rstrip("/") + f["url"] for f in item.get("files", [])) or "(none attached)"
+    body = (
+        f"New application - {item['name']}\n\n"
+        f"Email:     {item['email']}\n"
+        f"Height:    {item.get('height') or '-'}\n"
+        f"Location:  {item.get('location') or '-'}\n"
+        f"Instagram: {item.get('instagram') or '-'}\n"
+        f"Received:  {item.get('received')}\n\n"
+        f"Message:\n{item.get('message') or '(none)'}\n\n"
+        f"Photos:\n{files}\n"
+    )
+    try:
+        _send(to_addr, f"New application - {item['name']}", body, reply_to=item["email"])
+    except Exception as exc:                      # never break the form over email
+        app.logger.warning("application email failed: %s", exc)
 
 # ---- applications (from the public Apply form) ------------------------------
 
@@ -401,7 +463,26 @@ def api_apply():
     items = load_apps()
     items.insert(0, item)
     save_apps(items)
-    return jsonify({"ok": True, "id": item["id"], "files": len(saved)}), 201
+
+    threading.Thread(
+        target=notify_application, args=(item, request.url_root), daemon=True
+    ).start()
+
+    return jsonify({"ok": True, "id": item["id"], "files": len(saved),
+                    "notified": mail_configured()}), 201
+
+@app.route("/api/test-email", methods=["POST"])
+@require_auth
+def api_test_email():
+    if not mail_configured():
+        return jsonify({"ok": False, "error": "SMTP is not configured on the server "
+                                              "(set SMTP_HOST, SMTP_USER, SMTP_PASS)."}), 400
+    to_addr = SETTINGS.get("notifyEmail") or ("submissions@" + DOMAIN)
+    try:
+        _send(to_addr, "POSTER - test email", "This is a test. Application notifications are working.")
+        return jsonify({"ok": True, "sent_to": to_addr})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 500
 
 @app.route("/api/applications")
 @require_auth

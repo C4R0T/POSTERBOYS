@@ -38,7 +38,7 @@ fieldset{border:1px solid #dad8d2;padding:16px;margin:0 0 20px;}
 legend{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a88;padding:0 8px;}
 .rowset{display:flex;flex-direction:column;gap:8px;}
 .kv{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;}
-.wk{display:grid;grid-template-columns:52px 1.4fr 1fr .7fr .9fr auto;gap:8px;align-items:center;}
+.wk{display:grid;grid-template-columns:52px 1.6fr 1.1fr .8fr auto;gap:8px;align-items:center;}
 .wthumb{width:52px;height:52px;background:#eceae4 center/cover no-repeat;border:1px solid #dad8d2;cursor:pointer;}
 .shots-edit{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
 .slot{display:flex;flex-direction:column;gap:6px;}
@@ -49,6 +49,7 @@ legend{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;te
 .sbtn:hover{border-color:#141414;}
 .kv input,.wk input,.wk select{font-family:'Inter',sans-serif;font-size:13px;padding:8px 10px;border:1px solid #dad8d2;background:#fff;}
 .mini{border:1px solid #dad8d2;background:#fff;padding:0 10px;font-size:16px;line-height:1;}
+.filehint{font-size:11.5px;color:#8a8a88;text-transform:none;letter-spacing:0;font-family:'Inter',sans-serif;}
 .addrow{align-self:flex-start;margin-top:8px;border:1px dashed #c3c1bb;background:none;padding:7px 12px;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;}
 .actions{display:flex;gap:12px;align-items:center;margin-top:8px;}
 .save{background:#141414;color:#fff;border:0;padding:13px 24px;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;}
@@ -148,9 +149,8 @@ function shotSlot(i, label, url){
 }
 function workRow(w){
   w = w || {client:"",kind:"",year:"",shape:"sq",image:""};
-  const opt = s => `<option ${w.shape===s?"selected":""}>${s}</option>`;
   const bg = w.image ? `background-image:url('${w.image}')` : "";
-  return `<div class="wk" data-img="${(w.image||'').replace(/"/g,'&quot;')}"><div class="wthumb" style="${bg}" title="Upload image"></div><input class="wc" placeholder="Client" value="${(w.client||'').replace(/"/g,'&quot;')}"><input class="wk2" placeholder="Kind" value="${(w.kind||'').replace(/"/g,'&quot;')}"><input class="wy" placeholder="Year" value="${(w.year||'').replace(/"/g,'&quot;')}"><select class="ws">${opt("tall")}${opt("wide")}${opt("sq")}</select><button type="button" class="mini rm" title="remove">×</button><input type="file" accept="image/*" class="wfile" hidden></div>`;
+  return `<div class="wk" data-img="${(w.image||'').replace(/"/g,'&quot;')}" data-shape="${w.shape||'sq'}"><div class="wthumb" style="${bg}" title="Upload image"></div><input class="wc" placeholder="Client" value="${(w.client||'').replace(/"/g,'&quot;')}"><input class="wk2" placeholder="Kind" value="${(w.kind||'').replace(/"/g,'&quot;')}"><input class="wy" placeholder="Year" value="${(w.year||'').replace(/"/g,'&quot;')}"><button type="button" class="mini rm" title="remove">×</button><input type="file" accept="image/*" class="wfile" hidden></div>`;
 }
 
 function editor(m, isNew){
@@ -263,13 +263,13 @@ function mount(m, isNew){
 async function uploadImage(file){
   try{
     const fd = new FormData(); fd.append("file", file);
-    const j = await api("api/upload", {method:"POST", body:fd}, 120000);   // 2 min for big photos
+    const j = await api("api/upload", {method:"POST", body:fd}, 600000);   // 10 min: no size cap, files can be large
     return j.url;
   }catch(e){
     if(online){
       const why = e.timeout      ? "the server didn\u2019t respond (large file or slow connection)."
                 : e.status === 401 ? "login expired \u2014 reload the page and re-enter the password."
-                : e.status === 413 ? "that file is too large (12MB max)."
+                : e.status === 413 ? "your host rejected the file as too large."
                 : e.status        ? "server error " + e.status + "."
                 :                   "couldn\u2019t reach the server.";
       throw new Error("Upload failed \u2014 " + why);
@@ -341,7 +341,7 @@ function gather(){
   el("works").querySelectorAll(".wk").forEach(r => {
     const client = r.querySelector(".wc").value.trim();
     if(!client) return;
-    work.push({client, kind:r.querySelector(".wk2").value.trim(), year:r.querySelector(".wy").value.trim(), shape:r.querySelector(".ws").value, image:(r.dataset.img||"")});
+    work.push({client, kind:r.querySelector(".wk2").value.trim(), year:r.querySelector(".wy").value.trim(), shape:(r.dataset.shape||"sq"), image:(r.dataset.img||"")});
   });
   const headshots = [...el("shots").querySelectorAll(".slot")].map(s => s.dataset.url || "");
   const idField = f.elements["id"];
@@ -399,6 +399,10 @@ async function openSettings(){
         <input name="heightRequirement" value="${(SETTINGS.heightRequirement||'').replace(/"/g,'&quot;')}" placeholder="Minimum height 5&#8242;11&#8243; (180cm)"></div>
       <div class="field"><label>Office address</label>
         <input name="office" value="${(SETTINGS.office||'').replace(/"/g,'&quot;')}"></div>
+      <div class="field"><label>Send new applications to</label>
+        <input name="notifyEmail" value="${(SETTINGS.notifyEmail||'').replace(/"/g,'&quot;')}" placeholder="submissions@posterboyagency.com">
+        <span class="filehint" id="mailstate"></span>
+        <button type="button" class="addrow" id="testmail" style="align-self:flex-start">Send test email</button></div>
       <div class="field"><label>Apply intro text</label>
         <textarea name="applyIntro" rows="3">${SETTINGS.applyIntro||""}</textarea></div>
       <fieldset><legend>Enquiry emails</legend>
@@ -409,6 +413,21 @@ async function openSettings(){
     </form>`;
   el("addemail").addEventListener("click", () => { el("emails").insertAdjacentHTML("beforeend", emailRow({label:"",address:""})); });
   el("sform").addEventListener("submit", (e) => e.preventDefault());
+  el("testmail").addEventListener("click", async () => {
+    const st = el("mailstate");
+    st.textContent = "Sending test\u2026"; st.style.color = "#8a8a88";
+    await flushSave();                       // make sure the address is saved first
+    try{
+      const r = await api("api/test-email", {method:"POST"}, 30000);
+      st.style.color = "#0a7d34";
+      st.textContent = "Test email sent to " + r.sent_to;
+    }catch(e){
+      st.style.color = "#a23";
+      st.textContent = e.status === 400
+        ? "Email not set up on the server \u2014 add SMTP_HOST, SMTP_USER and SMTP_PASS."
+        : (e.timeout ? "Mail server didn\u2019t respond." : "Test failed \u2014 " + (e.message||"error"));
+    }
+  });
   editorMode = "settings";
   wireAutosave();
 }
@@ -420,7 +439,7 @@ async function saveSettings(){
     label: r.querySelector(".el").value.trim(), address: r.querySelector(".ea").value.trim()
   })).filter(x => x.label && x.address);
   const sval = (n) => { const c = f.elements[n]; return c && typeof c.value === "string" ? c.value.trim() : ""; };
-  const body = {heightRequirement: sval("heightRequirement"), office: sval("office"), applyIntro: sval("applyIntro"), emails};
+  const body = {heightRequirement: sval("heightRequirement"), office: sval("office"), applyIntro: sval("applyIntro"), notifyEmail: sval("notifyEmail"), emails};
   try{
     SETTINGS = await api("api/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     status(online ? "Saved" : "Saved (preview only)", "#0a7d34");
@@ -479,6 +498,7 @@ async function openDiag(){
       <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>models.json</dt><dd>${d.models_file_exists ? d.models_file_size + " bytes, saved " + d.models_file_modified : "not created yet"}</dd></div>
       <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>Models in memory</dt><dd>${d.models_in_memory}</dd></div>
       <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>Uploads stored</dt><dd>${d.uploads_count}</dd></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>Email notifications</dt><dd>${d.email_configured ? "configured" : "not set up — applications still save"}</dd></div>
       <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7e5df"><dt>Worker process</dt><dd>pid ${d.pid}</dd></div>
     </dl>
     <p class="hint" style="margin-top:18px">Reload this page a few times. If <b>pid</b> keeps changing, more than one worker is running and edits will appear to come and go — set the start command to use <code>--workers 1</code>.</p>`

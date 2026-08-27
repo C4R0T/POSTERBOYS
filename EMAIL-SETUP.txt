@@ -1,0 +1,45 @@
+TURNING ON APPLICATION EMAILS
+=============================
+
+Applications are ALWAYS saved and viewable in the admin under
+"Applications". Email is an extra notification on top of that.
+
+STEP 1 - pick where they go
+   Admin > Site settings > "Send new applications to"
+   (defaults to submissions@posterboyagency.com)
+
+STEP 2 - give the server a mailbox to send FROM
+   In Render: your service > Environment > add these variables.
+
+     SMTP_HOST   your mail provider's server
+     SMTP_PORT   587   (or 465)
+     SMTP_USER   the full email address you send from
+     SMTP_PASS   that mailbox's password / app password
+     SMTP_FROM   the address shown as the sender (optional,
+                 defaults to SMTP_USER)
+
+   Gmail / Google Workspace:
+     SMTP_HOST = smtp.gmail.com , SMTP_PORT = 587
+     SMTP_PASS must be an APP PASSWORD, not your normal password
+     (Google Account > Security > 2-Step Verification > App passwords)
+
+   Microsoft 365:
+     SMTP_HOST = smtp.office365.com , SMTP_PORT = 587
+
+   If your domain email is elsewhere, ask the provider for their
+   "SMTP settings" - that's exactly what these fields are.
+
+STEP 3 - redeploy, then test
+   Admin > Site settings > "Send test email".
+   Green message = working. Red message tells you what's wrong.
+   Diagnostics also shows "Email notifications: configured".
+
+WHAT THE EMAIL LOOKS LIKE
+   Subject:  New application - <their name>
+   Reply-To: the applicant, so hitting Reply writes straight to them
+   Body:     name, email, height, location, Instagram, message,
+             and links to every photo they uploaded.
+
+IF EMAIL IS NOT SET UP
+   Nothing breaks. The form still works, applications still save,
+   and you read them in the admin. You just don't get a nudge.
