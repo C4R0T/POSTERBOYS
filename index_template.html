@@ -637,7 +637,9 @@ function stepLb(d){
 }
 // any photo on the page opens enlarged; siblings in the same group are browsable
 document.addEventListener("click", (e) => {
-  const img = e.target.closest(".frame img, .panel .pimg");
+  // roster strip photos are NOT enlarged - clicking one moves to that model
+  if(e.target.closest(".track")) return;
+  const img = e.target.closest(".frame img");
   if(!img || !img.getAttribute("src")) return;
   const group = img.closest(".shots, .grid");
   const list = group ? [...group.querySelectorAll("img")].map(i=>i.getAttribute("src")).filter(Boolean)
