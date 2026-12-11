@@ -82,7 +82,8 @@ WHAT'S IN THE SITE
 
 DIGITALS BOOKING (/booking)
 ---------------------------
-Send models the link  yoursite.com/booking . The opening animation plays,
+Send models the link  yoursite.com/booking , or they can use "Book Digitals"
+at the bottom of the home page. The opening animation plays,
 then it lands on the booking page instead of the roster.
 
 - Model picks a date on the calendar, then one of the fixed 1-hour slots.

@@ -6,7 +6,7 @@ Applications are ALWAYS saved and viewable in the admin under
 
 STEP 1 - pick where they go
    Admin > Site settings > "Send new applications to"
-   (defaults to submissions@posterboyagency.com)
+   (defaults to contact@posterboycasting.uk)
 
 STEP 2 - give the server a mailbox to send FROM
    In Render: your service > Environment > add these variables.

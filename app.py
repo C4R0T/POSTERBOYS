@@ -182,20 +182,23 @@ APPLY_EXT = ALLOWED_EXT | {"pdf", "heic"}
 
 # ---- site settings (editable in admin) --------------------------------------
 
-DOMAIN = "posterboyagency.com"
+CONTACT_EMAIL = "contact@posterboycasting.uk"   # the only address we use
+OLD_DOMAIN = "@posterboyagency.com"               # these mailboxes no longer exist
+
+def current_email(addr):
+    """Swap an address on the old domain for the one that still works."""
+    addr = addr or ""
+    return CONTACT_EMAIL if addr.strip().lower().endswith(OLD_DOMAIN) else addr
 
 DEFAULT_SETTINGS = {
-    "notifyEmail": "submissions@" + DOMAIN,   # where new applications are emailed
+    "notifyEmail": CONTACT_EMAIL,             # where new applications are emailed
     "office": "66 Paul Street, London EC2A 4NA",
     "heightRequirement": "Minimum height 5'11\" (180cm)",
     "heightRequirementGirls": "",             # shown on POSTERGIRLS applications; blank hides it
-    "bookingNotifyEmail": "bookings@" + DOMAIN,   # where new digitals bookings are emailed
+    "bookingNotifyEmail": CONTACT_EMAIL,      # where new digitals bookings are emailed
     "applyIntro": "We review every application. Send recent, unedited photographs \u2014 a headshot and a full-length shot are enough to start.",
     "emails": [
-        {"label": "Brand partnerships", "address": "bookings@" + DOMAIN},
-        {"label": "Submissions", "address": "submissions@" + DOMAIN},
-        {"label": "General enquiry", "address": "contact@" + DOMAIN},
-        {"label": "PR and press", "address": "press@" + DOMAIN},
+        {"label": "General enquiry", "address": CONTACT_EMAIL},
     ],
 }
 
@@ -210,6 +213,11 @@ def load_settings():
                 stored = json.load(f)
             merged = dict(DEFAULT_SETTINGS)
             merged.update(stored)
+            # settings saved before the old mailboxes were removed
+            for k in ("notifyEmail", "bookingNotifyEmail"):
+                merged[k] = current_email(merged.get(k))
+            merged["emails"] = [dict(e, address=current_email(e.get("address")))
+                                for e in merged.get("emails") or [] if isinstance(e, dict)]
             return merged
         except Exception:
             pass
@@ -217,12 +225,6 @@ def load_settings():
     return dict(DEFAULT_SETTINGS)
 
 SETTINGS = load_settings()
-
-def default_email(name):
-    """firstname@posterboyagency.com from a model's name."""
-    first = (name or "").strip().split(" ")[0].lower()
-    keep = "".join(ch for ch in first if ch.isalnum())
-    return (keep or "bookings") + "@" + DOMAIN
 
 # ---- persistent store (so admin edits survive restarts) ---------------------
 
@@ -243,11 +245,12 @@ def load_store():
 
 MODELS = load_store()
 
-# backfill a personalised booking address for models saved before this field existed
+# fill in the booking address for models saved without one, or with an old mailbox
 _changed = False
 for _m in MODELS:
-    if not _m.get("email"):
-        _m["email"] = default_email(_m.get("name"))
+    _email = current_email(_m.get("email")) or CONTACT_EMAIL
+    if _email != _m.get("email"):
+        _m["email"] = _email
         _changed = True
 if _changed:
     save_store(MODELS)
@@ -411,7 +414,7 @@ def notify_application(item, base_url):
     """Emailed in a background thread so the applicant never waits on SMTP."""
     if not mail_configured():
         return
-    to_addr = SETTINGS.get("notifyEmail") or ("submissions@" + DOMAIN)
+    to_addr = SETTINGS.get("notifyEmail") or CONTACT_EMAIL
     files = "\n".join(base_url.rstrip("/") + f["url"] for f in item.get("files", [])) or "(none attached)"
     body = (
         f"New application - {item['name']}\n\n"
@@ -496,7 +499,7 @@ def api_test_email():
     if not mail_configured():
         return jsonify({"ok": False, "error": "SMTP is not configured on the server "
                                               "(set SMTP_HOST, SMTP_USER, SMTP_PASS)."}), 400
-    to_addr = SETTINGS.get("notifyEmail") or ("submissions@" + DOMAIN)
+    to_addr = SETTINGS.get("notifyEmail") or CONTACT_EMAIL
     try:
         _send(to_addr, "POSTER - test email", "This is a test. Application notifications are working.")
         return jsonify({"ok": True, "sent_to": to_addr})
@@ -577,7 +580,7 @@ def save_bookings(items):
 def notify_booking(b):
     if not mail_configured():
         return
-    to_addr = SETTINGS.get("bookingNotifyEmail") or ("bookings@" + DOMAIN)
+    to_addr = SETTINGS.get("bookingNotifyEmail") or CONTACT_EMAIL
     party = "Solo" if b["party"] == "solo" else f"Group of {b['models']}"
     others = "".join(f"\n  - {g['name']}{(' <' + g['email'] + '>') if g.get('email') else ''}"
                      for g in b.get("group", []))
@@ -741,7 +744,7 @@ def api_create():
         "specs": data.get("specs", {}),
         "work": data.get("work", []),
         "headshots": data.get("headshots", []),
-        "email": data.get("email") or default_email(data.get("name")),
+        "email": data.get("email") or CONTACT_EMAIL,
     }
     MODELS.append(model)
     reindex()

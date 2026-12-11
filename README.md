@@ -19,15 +19,16 @@ python app.py
 ## Public flow
 1. **Landing** — hover a side to reveal its scheme. POSTERBOYS enters; POSTERGIRLS
    shows the "Open to submissions" wall, whose button opens Apply with the board
-   set to POSTERGIRLS. An **Apply Now** link sits at the bottom.
+   set to POSTERGIRLS. **Book Digitals** and **Apply Now** links
+   sit at the bottom.
 2. **Loading** — a 4-wide grid of numbered frames scrolls past, wordmark
    (POSTERBOY / POSTERGIRL) held center, then wipes to the roster.
 3. **Roster** — scroll the strip (wheel / drag / ← →). The centred model becomes
    **PosterBoy N** (name smaller) with a 1-main-plus-3 shot layout. Click it or
    "View portfolio" for their page. Header has **Contact**; the top-right link
    crosses to the other board. Esc steps back.
-4. **Digitals booking** (`/booking`) — the same page; opened at this path it
-   plays the loading montage, then lands on the booking view instead of the
+4. **Digitals booking** (`/booking`, or **Book Digitals** on the landing) —
+   the same page; it plays the loading montage, then lands on the booking view instead of the
    roster. Calendar → fixed 1-hour slot → solo (£250) or group of 3 (20% off
    each, £600) → details → request. Taken slots disappear for everyone; the
    server re-checks on submit (409 if someone got there first). Prices, slots,

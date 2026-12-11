@@ -174,7 +174,11 @@ main{flex:1;display:flex;flex-direction:column;}
 
 /* ---------- header right group + contact/landing links ---------- */
 .top-right{display:flex;gap:20px;align-items:baseline;}
-.lead-link{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:6;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--neu-fg);mix-blend-mode:difference;border-bottom:1px solid currentColor;padding-bottom:3px;}
+/* two links either side of the centre line; the blend sits on the wrapper so it still reads on black and white */
+.lead-links{position:absolute;bottom:24px;left:0;right:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;column-gap:44px;color:#B0B0B0;mix-blend-mode:difference;pointer-events:none;}
+.lead-link{justify-self:start;pointer-events:auto;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:3px;white-space:nowrap;}
+.lead-link:first-child{justify-self:end;}
+@media(max-width:720px){ .lead-links{display:flex;justify-content:center;column-gap:30px;} .lead-link{letter-spacing:.18em;} }
 
 /* ---------- dev wall ---------- */
 .dev{position:fixed;inset:0;z-index:60;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
@@ -345,7 +349,10 @@ main{flex:1;display:flex;flex-direction:column;}
         <span class="cnt" id="cnt-girls">Apply now →</span>
       </span>
     </button>
-    <button class="lead-link" id="landing-contact">Apply Now</button>
+    <div class="lead-links">
+      <button class="lead-link" id="landing-book">Book Digitals</button>
+      <button class="lead-link" id="landing-contact">Apply Now</button>
+    </div>
   </section>
 
   <!-- SECTION SHELL -->
@@ -443,17 +450,16 @@ const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let MODELS = [], ROSTER = [], section = null, active = -1, view = "landing", wired = false;
 
+const CONTACT_EMAIL = "contact@posterboycasting.uk";     // the only address we use
+
 const DEFAULT_SETTINGS = {
   office: "66 Paul Street, London EC2A 4NA",
   heightRequirement: "Minimum height 5\u203211\u2033 (180cm)",
   heightRequirementGirls: "",
-  bookingNotifyEmail: "bookings@posterboyagency.com",
+  bookingNotifyEmail: CONTACT_EMAIL,
   applyIntro: "We review every application. Send recent, unedited photographs \u2014 a headshot and a full-length shot are enough to start.",
   emails: [
-    {label:"Brand partnerships", address:"bookings@posterboyagency.com"},
-    {label:"Submissions",        address:"submissions@posterboyagency.com"},
-    {label:"General enquiry",    address:"contact@posterboyagency.com"},
-    {label:"PR and press",       address:"press@posterboyagency.com"}
+    {label:"General enquiry", address:CONTACT_EMAIL}
   ]
 };
 let SETTINGS = DEFAULT_SETTINGS;
@@ -724,7 +730,7 @@ function openModel(id){
   const m = idx>=0 ? ROSTER[idx] : MODELS.find(x=>x.id===id); if(!m) return;
   view="model";
   const handle = handleFor(section, idx>=0?idx:0);
-  const bookEmail = m.email || ((m.name||"").trim().split(" ")[0].toLowerCase().replace(/[^a-z0-9]/g,"") || "bookings") + "@posterboyagency.com";
+  const bookEmail = m.email || CONTACT_EMAIL;
   el("page").innerHTML = `
     <button class="back" id="back">← Roster</button>
     <div class="page-head">
@@ -766,7 +772,7 @@ const MONTHS = ["January","February","March","April","May","June","July","August
 const DOW = ["Mo","Tu","We","Th","Fr","Sa","Su"];
 const longDate = k => parseKey(k).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
 const shortDate = k => parseKey(k).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
-const bookEmail = () => SETTINGS.bookingNotifyEmail || "bookings@posterboyagency.com";
+const bookEmail = () => SETTINGS.bookingNotifyEmail || CONTACT_EMAIL;
 
 async function loadBooking(){
   try{
@@ -990,7 +996,7 @@ function wireBooking(){
     else if(t.dataset.party){ bk.party = t.dataset.party; refreshCard(); }
     else if(t.id === "bk-continue"){ bk.step = "details"; bk.notice = ""; renderBooking(); window.scrollTo(0, 0); }
     else if(t.id === "bk-edit" || t.id === "bk-edit2"){ readDetails(); bk.step = "pick"; renderBooking(); }
-    else if(t.id === "bk-again"){ Object.assign(bk, {date:null, time:null, party:"solo", step:"pick", result:null, notice:""}); bk.month = firstOpenMonth(); renderBooking(); window.scrollTo(0, 0); }
+    else if(t.id === "bk-again"){ resetBooking(); bk.month = firstOpenMonth(); renderBooking(); window.scrollTo(0, 0); }
     else if(t.id === "bk-back" || t.id === "bk-home"){ toLanding(); }
   });
 }
@@ -1003,8 +1009,19 @@ async function openBooking(){
   setPath("/booking");
   if(!bookingWired){ wireBooking(); bookingWired = true; }
   await ensureBooking();
+  // a date or time picked earlier may have gone since
+  if(bk.date && dayState(bk.date) !== "open") bk.date = bk.time = null;
+  if(bk.time && !freeSlots(bk.date).includes(bk.time)) bk.time = null;
   if(!bk.month) bk.month = firstOpenMonth();
   renderBooking(); window.scrollTo(0, 0);
+}
+function resetBooking(){ Object.assign(bk, {month:null, date:null, time:null, party:"solo", step:"pick", result:null, notice:""}); }
+// "Book Digitals" on the home page: same as opening /booking, with fresh slots
+function enterBooking(){
+  if(bk.step === "done") resetBooking();
+  bk.step = "pick"; bk.notice = "";
+  bookLoading = null; ensureBooking();      // fetched while the opening plays
+  startBooking();
 }
 // /booking: play the opening (the POSTERBOY montage), then land on booking
 function startBooking(){
@@ -1052,6 +1069,7 @@ el("home-btn").addEventListener("click", toLanding);
 el("switch").addEventListener("click", () => enter(other(section)));
 el("contact-btn").addEventListener("click", () => openContact());
 el("landing-contact").addEventListener("click", () => openContact());
+el("landing-book").addEventListener("click", enterBooking);
 el("dev-back").addEventListener("click", toLanding);
 el("dev-apply").addEventListener("click", () => openContact("f"));
 el("apply-board").addEventListener("change", renderApplyBoard);
@@ -1070,7 +1088,7 @@ el("contact-form").addEventListener("submit", async (e) => {
     f.reset();
     el("apply-board").value = board;        // keep the board they applied to
   }catch(err){
-    note.textContent = (err.message||"Couldn\u2019t send.") + " You can also email submissions@posterboyagency.com directly.";
+    note.textContent = (err.message||"Couldn\u2019t send.") + " You can also email " + CONTACT_EMAIL + " directly.";
   }finally{ btn.disabled = false; }
 });
 document.addEventListener("keydown", (e)=>{

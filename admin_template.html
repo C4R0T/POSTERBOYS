@@ -168,7 +168,7 @@ function editor(m, isNew){
       </div>
       ${isNew ? field("ID (url slug)","id",m.id) : ""}
       <div class="two">${field("Board","board",m.board)}${field("Cities","cities",m.cities)}</div>
-      <div class="field"><label>Booking email (shown on their page)</label><input name="email" value="${(m.email||'').replace(/"/g,'&quot;')}" placeholder="firstname@posterboyagency.com"></div>
+      <div class="field"><label>Booking email (shown on their page)</label><input name="email" value="${(m.email||'').replace(/"/g,'&quot;')}" placeholder="contact@posterboycasting.uk"></div>
       <div class="field"><label>Blurb</label><textarea name="blurb" rows="3">${m.blurb||""}</textarea></div>
 
       <fieldset><legend>Photos — 1 main + 3</legend>
@@ -405,11 +405,11 @@ async function openSettings(){
       <div class="field"><label>Office address</label>
         <input name="office" value="${(SETTINGS.office||'').replace(/"/g,'&quot;')}"></div>
       <div class="field"><label>Send new applications to</label>
-        <input name="notifyEmail" value="${(SETTINGS.notifyEmail||'').replace(/"/g,'&quot;')}" placeholder="submissions@posterboyagency.com">
+        <input name="notifyEmail" value="${(SETTINGS.notifyEmail||'').replace(/"/g,'&quot;')}" placeholder="contact@posterboycasting.uk">
         <span class="filehint" id="mailstate"></span>
         <button type="button" class="addrow" id="testmail" style="align-self:flex-start">Send test email</button></div>
       <div class="field"><label>Send new digitals bookings to</label>
-        <input name="bookingNotifyEmail" value="${(SETTINGS.bookingNotifyEmail||'').replace(/"/g,'&quot;')}" placeholder="bookings@posterboyagency.com"></div>
+        <input name="bookingNotifyEmail" value="${(SETTINGS.bookingNotifyEmail||'').replace(/"/g,'&quot;')}" placeholder="contact@posterboycasting.uk"></div>
       <div class="field"><label>Apply intro text</label>
         <textarea name="applyIntro" rows="3">${SETTINGS.applyIntro||""}</textarea></div>
       <fieldset><legend>Enquiry emails</legend>
@@ -459,7 +459,7 @@ async function saveSettings(){
   }
 }
 function emailRow(e){
-  return `<div class="kv"><input class="el" placeholder="Label" value="${(e.label||'').replace(/"/g,'&quot;')}"><input class="ea" placeholder="address@posterboyagency.com" value="${(e.address||'').replace(/"/g,'&quot;')}"><button type="button" class="mini rm">×</button></div>`;
+  return `<div class="kv"><input class="el" placeholder="Label" value="${(e.label||'').replace(/"/g,'&quot;')}"><input class="ea" placeholder="contact@posterboycasting.uk" value="${(e.address||'').replace(/"/g,'&quot;')}"><button type="button" class="mini rm">×</button></div>`;
 }
 
 /* ---------------- applications ---------------- */
