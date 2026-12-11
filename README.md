@@ -2,8 +2,9 @@
 
 Two mirror-image brands: **POSTERBOYS** (white on black) and **POSTERGIRLS**
 (black on white). A split landing chooses a side; the men's board is a
-mouse-scrollable roster; the women's board is currently behind a
-"still in development" wall. Models are presented as **PosterBoy N** with their
+mouse-scrollable roster; the women's board isn't live yet and shows an
+"Open to submissions" wall that leads to the Apply form. Models can book
+digitals shoots at `/booking`. Models are presented as **PosterBoy N** with their
 real name smaller beneath. Flask backend with a persistent store and an admin
 editor. Photo frames are intentionally blank, ready for real assets.
 
@@ -17,13 +18,20 @@ python app.py
 
 ## Public flow
 1. **Landing** — hover a side to reveal its scheme. POSTERBOYS enters; POSTERGIRLS
-   shows the in-development wall. A **Contact** link sits at the bottom.
+   shows the "Open to submissions" wall, whose button opens Apply with the board
+   set to POSTERGIRLS. An **Apply Now** link sits at the bottom.
 2. **Loading** — a 4-wide grid of numbered frames scrolls past, wordmark
    (POSTERBOY / POSTERGIRL) held center, then wipes to the roster.
 3. **Roster** — scroll the strip (wheel / drag / ← →). The centred model becomes
    **PosterBoy N** (name smaller) with a 1-main-plus-3 shot layout. Click it or
    "View portfolio" for their page. Header has **Contact**; the top-right link
    crosses to the other board. Esc steps back.
+4. **Digitals booking** (`/booking`) — the same page; opened at this path it
+   plays the loading montage, then lands on the booking view instead of the
+   roster. Calendar → fixed 1-hour slot → solo (£250) or group of 3 (20% off
+   each, £600) → details → request. Taken slots disappear for everyone; the
+   server re-checks on submit (409 if someone got there first). Prices, slots,
+   closed weekdays and the booking window live in `BOOKING` in `app.py`.
 
 ## Admin (`/admin`)
 The admin route is behind HTTP Basic Auth. Any username works; the password is
@@ -46,6 +54,9 @@ The admin route is behind HTTP Basic Auth. Any username works; the password is
 - `GET  /api/models` · `GET /api/models?gender=m|f` · `GET /api/models/<id>`
 - `PUT  /api/models/<id>`  update   ·  `POST /api/models` create  ·  `DELETE /api/models/<id>`
 - `POST /api/upload` (auth) store an image  ·  `GET /uploads/<file>` serve it
+- `GET  /api/booking` prices, slots and taken slots (no personal data)  ·
+  `POST /api/booking` request a slot
+- `GET  /api/bookings` (auth) all bookings  ·  `DELETE /api/bookings/<id>` (auth) cancel
 
 ## Photos
 Frames fill from each model's images: `headshots` (main + 3) drive the intro,
@@ -56,6 +67,9 @@ is set.
 ## Files
 - `app.py` — backend, generator, persistent store, admin API
 - `index.html` / `admin.html` — generated (data baked in as an offline fallback)
-- `index.template.html` / `admin.template.html` — sources (`__SEED__` placeholder)
+- `index_template.html` / `admin_template.html` — sources (`__SEED__` placeholder);
+  `index.template.html` / `admin.template.html` are identical copies
 - `models.json` — created on first run; the editable source of truth
 - `uploads/` — created on first upload; stores uploaded images
+- `applications.json` / `bookings.json` — created on first apply / booking;
+  personal data, git-ignored

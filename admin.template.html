@@ -69,6 +69,7 @@ legend{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;te
       <h2>Site</h2>
       <button class="newbtn" id="settings-btn">⚙ Site settings</button>
       <button class="newbtn" id="apps-btn">✉ Applications</button>
+      <button class="newbtn" id="book-btn">▦ Digitals bookings</button>
       <button class="newbtn" id="diag-btn">⚑ Diagnostics</button>
       <h2>Roster</h2>
       <button class="newbtn" id="new">+ New model</button>
@@ -382,7 +383,7 @@ async function remove(id){
 
 
 /* ---------------- site settings ---------------- */
-const DEF_SETTINGS = {office:"", heightRequirement:"", applyIntro:"", emails:[]};
+const DEF_SETTINGS = {office:"", heightRequirement:"", heightRequirementGirls:"", applyIntro:"", emails:[], bookingNotifyEmail:""};
 let SETTINGS = null;
 
 async function openSettings(){
@@ -395,14 +396,20 @@ async function openSettings(){
     <h1>Site settings</h1>
     <p class="hint">Shown on the Apply Now page.</p>
     <form id="sform">
-      <div class="field"><label>Height requirement</label>
-        <input name="heightRequirement" value="${(SETTINGS.heightRequirement||'').replace(/"/g,'&quot;')}" placeholder="Minimum height 5&#8242;11&#8243; (180cm)"></div>
+      <div class="two">
+        <div class="field"><label>Height requirement — POSTERBOYS</label>
+          <input name="heightRequirement" value="${(SETTINGS.heightRequirement||'').replace(/"/g,'&quot;')}" placeholder="Minimum height 5&#8242;11&#8243; (180cm)"></div>
+        <div class="field"><label>Height requirement — POSTERGIRLS</label>
+          <input name="heightRequirementGirls" value="${(SETTINGS.heightRequirementGirls||'').replace(/"/g,'&quot;')}" placeholder="Leave blank to hide"></div>
+      </div>
       <div class="field"><label>Office address</label>
         <input name="office" value="${(SETTINGS.office||'').replace(/"/g,'&quot;')}"></div>
       <div class="field"><label>Send new applications to</label>
         <input name="notifyEmail" value="${(SETTINGS.notifyEmail||'').replace(/"/g,'&quot;')}" placeholder="submissions@posterboyagency.com">
         <span class="filehint" id="mailstate"></span>
         <button type="button" class="addrow" id="testmail" style="align-self:flex-start">Send test email</button></div>
+      <div class="field"><label>Send new digitals bookings to</label>
+        <input name="bookingNotifyEmail" value="${(SETTINGS.bookingNotifyEmail||'').replace(/"/g,'&quot;')}" placeholder="bookings@posterboyagency.com"></div>
       <div class="field"><label>Apply intro text</label>
         <textarea name="applyIntro" rows="3">${SETTINGS.applyIntro||""}</textarea></div>
       <fieldset><legend>Enquiry emails</legend>
@@ -439,7 +446,9 @@ async function saveSettings(){
     label: r.querySelector(".el").value.trim(), address: r.querySelector(".ea").value.trim()
   })).filter(x => x.label && x.address);
   const sval = (n) => { const c = f.elements[n]; return c && typeof c.value === "string" ? c.value.trim() : ""; };
-  const body = {heightRequirement: sval("heightRequirement"), office: sval("office"), applyIntro: sval("applyIntro"), notifyEmail: sval("notifyEmail"), emails};
+  const body = {heightRequirement: sval("heightRequirement"), heightRequirementGirls: sval("heightRequirementGirls"),
+                office: sval("office"), applyIntro: sval("applyIntro"), notifyEmail: sval("notifyEmail"),
+                bookingNotifyEmail: sval("bookingNotifyEmail"), emails};
   try{
     SETTINGS = await api("api/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     status(online ? "Saved" : "Saved (preview only)", "#0a7d34");
@@ -473,13 +482,52 @@ async function openApps(){
 }
 function appCard(a){
   const files = (a.files||[]).map(f => `<a href="${f.url}" target="_blank">${f.name||"file"}</a>`).join(" · ") || "—";
-  return `<fieldset><legend>${a.received ? a.received.replace("T"," ").replace("+00:00","") : ""}</legend>
+  return `<fieldset><legend>${a.board ? a.board + " · " : ""}${a.received ? a.received.replace("T"," ").replace("+00:00","") : ""}</legend>
     <p style="margin:0 0 8px"><strong>${a.name||""}</strong> — <a href="mailto:${a.email}">${a.email||""}</a></p>
     <p style="margin:0 0 8px;font-family:'Space Mono',monospace;font-size:12px;color:#555">
       Height: ${a.height||"—"} · Location: ${a.location||"—"} · IG: ${a.instagram||"—"}</p>
     ${a.message ? `<p style="margin:0 0 8px">${a.message}</p>` : ""}
     <p style="margin:0 0 10px;font-size:13px">Files: ${files}</p>
     <button type="button" class="del" data-del="${a.id}">Delete</button>
+  </fieldset>`;
+}
+
+/* ---------------- digitals bookings ---------------- */
+const escB = s => String(s==null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function openBookings(){
+  await flushSave(); editorMode = null;
+  currentId = null; renderList();
+  let items = [], offline = false;
+  try{ items = await api("api/bookings",{cache:"no-store"}); }
+  catch(e){ offline = true; }
+  const d = new Date(), today = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const upcoming = items.filter(b => b.date >= today);
+  const past = items.filter(b => b.date < today).reverse();
+  const total = upcoming.reduce((s,b) => s + (Number(b.total)||0), 0);
+  el("editor").innerHTML = `
+    <h1>Digitals bookings</h1>
+    <p class="hint">${offline ? "Only available when the site is running on the server."
+      : (upcoming.length ? upcoming.length + " upcoming · £" + total + " booked." : "No upcoming bookings.")
+        + " Models book at <a href=\"/booking\" target=\"_blank\">/booking</a>. Prices and time slots are set in app.py (BOOKING)."}</p>
+    <div id="booklist">${upcoming.map(bookCard).join("")}</div>
+    ${past.length ? `<h2 class="eyebrow" style="margin:28px 0 12px">Past</h2><div>${past.map(bookCard).join("")}</div>` : ""}`;
+  el("editor").querySelectorAll("[data-cancel]").forEach(b => b.addEventListener("click", async () => {
+    if(!confirm("Cancel this booking? The slot opens up again on the booking page.")) return;
+    try{ await api("api/bookings/"+b.dataset.cancel,{method:"DELETE"}); }
+    catch(e){ alert(failMsg(e)); return; }
+    openBookings();
+  }));
+}
+function bookCard(b){
+  const when = new Date(b.date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  const group = (b.group||[]).map(g => escB(g.name) + (g.email ? ` (<a href="mailto:${escB(g.email)}">${escB(g.email)}</a>)` : "")).join(", ");
+  return `<fieldset><legend>${escB(when)} · ${escB(b.time)}–${escB(b.end||"")}</legend>
+    <p style="margin:0 0 8px"><strong>${escB(b.name)}</strong> — <a href="mailto:${escB(b.email)}">${escB(b.email)}</a></p>
+    <p style="margin:0 0 8px;font-family:'Space Mono',monospace;font-size:12px;color:#555">
+      ${b.party==="group" ? "Group of " + escB(b.models) : "Solo"} · £${escB(b.total)}${Number(b.discount) ? " (£" + escB(b.discount) + " off)" : ""} · Phone: ${escB(b.phone)||"—"} · IG: ${escB(b.instagram)||"—"}</p>
+    ${group ? `<p style="margin:0 0 8px;font-size:13px">With: ${group}</p>` : ""}
+    ${b.notes ? `<p style="margin:0 0 8px">${escB(b.notes)}</p>` : ""}
+    <button type="button" class="del" data-cancel="${escB(b.id)}">Cancel booking</button>
   </fieldset>`;
 }
 
@@ -507,6 +555,7 @@ async function openDiag(){
 el("diag-btn").addEventListener("click", openDiag);
 el("settings-btn").addEventListener("click", openSettings);
 el("apps-btn").addEventListener("click", openApps);
+el("book-btn").addEventListener("click", openBookings);
 el("new").addEventListener("click", newModel);
 boot();
 </script>

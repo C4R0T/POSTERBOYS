@@ -83,15 +83,13 @@ main{flex:1;display:flex;flex-direction:column;}
 
 .frame{position:relative;background:var(--sink);border:1px solid var(--line);overflow:hidden;}
 .frame img{width:100%;height:100%;object-fit:cover;display:block;}
-.shots{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;gap:8px;}
-.shots .frame{aspect-ratio:9/16;}
-.shots .main{grid-column:1 / -1;width:100%;aspect-ratio:9/16;justify-self:center;}
+.shots{display:grid;grid-template-columns:1fr;gap:8px;justify-items:center;}
+/* main on its own row above, one column wide */
+.shots .main{width:calc((100% - 16px) / 3);aspect-ratio:9/16;}
+/* the three secondary shots sit together as a centred group, not spread out */
+.subshots{display:flex;gap:8px;justify-content:center;width:100%;}
+.subshots .frame{width:calc(((100% - 16px) / 3) * .82);aspect-ratio:9/16;}
 .shots .main img{width:100%;height:100%;object-fit:cover;}
-/* on wider screens size it from a definite height so it can't run too tall */
-@media(min-width:841px){
-  .shots .main{height:min(58vh,520px);width:auto;}
-  .shots .main img{width:auto;}
-}
 
 .stage-text{display:flex;flex-direction:column;}
 .stage-text .eyebrow{margin-bottom:10px;}
@@ -186,6 +184,9 @@ main{flex:1;display:flex;flex-direction:column;}
 .dev-inner .grand{font-family:'Bodoni Moda',serif;font-weight:600;font-size:clamp(48px,9vw,120px);line-height:.9;}
 .dev-msg{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.28em;text-transform:uppercase;margin:26px 0 6px;}
 .dev-sub{font-family:'Inter',sans-serif;font-size:14px;color:#555;margin:0;}
+.dev-cta{margin-top:28px;background:#000;color:#fff;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:15px 24px;transition:transform .25s ease;}
+.dev-cta:hover{transform:translateX(3px);}
+.dev-cta span{margin-left:8px;}
 
 /* ---------- contact ---------- */
 .contactv{position:fixed;inset:0;z-index:60;background:#fff;color:#000;overflow-y:auto;padding:clamp(24px,5vw,60px) clamp(18px,5vw,54px);}
@@ -203,8 +204,8 @@ main{flex:1;display:flex;flex-direction:column;}
 .contact-list a:hover,.booking a:hover{opacity:.65;}
 .contact-form{display:flex;flex-direction:column;gap:16px;}
 .contact-form label{display:flex;flex-direction:column;gap:6px;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#888;}
-.contact-form input,.contact-form textarea{font-family:'Inter',sans-serif;font-size:15px;color:#000;background:#f6f6f4;border:1px solid #e2e2e2;padding:12px 14px;outline:none;resize:vertical;}
-.contact-form input:focus,.contact-form textarea:focus{border-color:#000;}
+.contact-form input,.contact-form textarea,.contact-form select{font-family:'Inter',sans-serif;font-size:15px;color:#000;background:#f6f6f4;border:1px solid #e2e2e2;padding:12px 14px;outline:none;resize:vertical;border-radius:0;}
+.contact-form input:focus,.contact-form textarea:focus,.contact-form select:focus{border-color:#000;}
 .contact-form .cta{background:#000;color:#fff;margin-top:6px;}
 .contact-form .cta[disabled]{opacity:.5;cursor:default;}
 .two-up{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
@@ -218,6 +219,96 @@ main{flex:1;display:flex;flex-direction:column;}
 @media(max-width:520px){ .two-up{grid-template-columns:1fr;} }
 .contact-note{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.06em;color:#555;min-height:14px;margin:4px 0 0;text-transform:none;}
 @media(max-width:720px){ .contact-cols{grid-template-columns:1fr;} }
+
+/* ============================ DIGITALS BOOKING ============================ */
+/* Layout follows a rental-style booking page: details on the left, a sticky
+   card on the right with the calendar, fixed time slots and the price. */
+.bookv{max-width:1180px;}
+.bk-layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:clamp(28px,4vw,60px);align-items:start;}
+.bk-main{min-width:0;}
+.bk-eyebrow{display:block;margin-top:26px;}
+.bk-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 34px;}
+.bk-hero .frame{aspect-ratio:3/4;display:flex;align-items:flex-end;}
+.bk-hero .frame span{padding:10px 12px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.bk-title{font-family:'Bodoni Moda',serif;font-weight:500;font-size:clamp(44px,7vw,84px);line-height:.92;letter-spacing:-.02em;margin:8px 0 16px;}
+.bk-lead{font-size:15px;line-height:1.62;opacity:.78;max-width:56ch;margin:0 0 32px;}
+.bk-h{display:block;margin:0 0 12px;}
+.bk-prices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 34px;}
+.bk-price{border:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:6px;}
+.bk-price span{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);}
+.bk-price b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:32px;line-height:1;}
+.bk-price small{font-size:12.5px;line-height:1.45;opacity:.75;}
+.bk-steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);}
+.bk-steps li{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.5;}
+.bk-steps li b{font-family:'Space Mono',monospace;font-weight:400;color:var(--mut);font-size:11px;letter-spacing:.1em;min-width:22px;padding-top:3px;}
+
+.bk-card{border:1px solid var(--line);background:var(--sink);padding:22px;}
+/* pin the card while scrolling only when the whole card fits on screen */
+@media(min-width:901px) and (min-height:940px){ .bk-layout > .bk-card{position:sticky;top:92px;} }
+.bk-rate{display:flex;align-items:baseline;gap:8px;margin-bottom:18px;}
+.bk-rate b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:34px;line-height:1;}
+.bk-rate span{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-month{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;}
+.cal-nav{width:34px;height:34px;border:1px solid var(--line);font-size:17px;line-height:1;}
+.cal-nav:hover:not([disabled]){border-color:var(--fg);}
+.cal-nav[disabled]{opacity:.25;cursor:default;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-dow{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:center;padding:4px 0 8px;}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:12.5px;border:1px solid transparent;position:relative;}
+.cal-day:hover:not([disabled]){border-color:var(--fg);}
+.cal-day[disabled]{color:var(--mut);opacity:.4;cursor:default;}
+.cal-day.full{text-decoration:line-through;}
+.cal-day.today::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;}
+.cal-day.sel{background:var(--fg);color:var(--bg);}
+.bk-pick{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin:16px 0;}
+.bk-pick > div{padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0;}
+.bk-pick > div + div{border-left:1px solid var(--line);}
+.bk-pick > .wide{grid-column:1 / -1;border-left:0 !important;border-top:1px solid var(--line);}
+.bk-pick span{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.bk-pick b{font-weight:500;font-size:13.5px;}
+.bk-label{display:block;margin:0 0 8px;}
+.bk-empty{font-size:13px;color:var(--mut);margin:0 0 18px;}
+.bk-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 18px;}
+.bk-slot{border:1px solid var(--line);padding:10px 4px;font-family:'Space Mono',monospace;font-size:11.5px;text-align:center;}
+.bk-slot:hover:not([disabled]){border-color:var(--fg);}
+.bk-slot.sel{background:var(--fg);color:var(--bg);border-color:var(--fg);}
+.bk-slot[disabled]{opacity:.3;text-decoration:line-through;cursor:default;}
+.bk-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin:0 0 16px;}
+.bk-seg button{padding:10px 8px;display:flex;flex-direction:column;gap:3px;align-items:center;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;}
+.bk-seg button + button{border-left:1px solid var(--line);}
+.bk-seg button small{font-size:10.5px;color:var(--mut);letter-spacing:.02em;text-transform:none;}
+.bk-seg button.sel{background:var(--fg);color:var(--bg);}
+.bk-seg button.sel small{color:var(--bg);opacity:.7;}
+.bk-sum{border-top:1px solid var(--line);padding-top:12px;margin-bottom:16px;}
+.bk-sum div{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:4px 0;}
+.bk-sum .tot{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;font-weight:500;font-size:15px;}
+.bk-go{width:100%;background:var(--fg);color:var(--bg);font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:15px 18px;}
+.bk-go[disabled]{opacity:.35;cursor:default;}
+.bk-note{font-size:12px;color:var(--mut);margin:12px 0 0;line-height:1.5;}
+.bk-err{font-family:'Space Mono',monospace;font-size:11.5px;line-height:1.5;min-height:14px;margin:0;}
+.bk-card .bk-err:not(:empty){margin:0 0 12px;}
+.bk-change{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid currentColor;}
+.bk-change:hover{color:var(--fg);}
+
+.bk-form{display:flex;flex-direction:column;gap:16px;max-width:640px;}
+.bk-form label{display:flex;flex-direction:column;gap:6px;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.bk-form input,.bk-form textarea{font-family:'Inter',sans-serif;font-size:15px;color:var(--fg);background:var(--sink);border:1px solid var(--line);padding:12px 14px;outline:none;resize:vertical;border-radius:0;}
+.bk-form input:focus,.bk-form textarea:focus{border-color:var(--fg);}
+.bk-form fieldset{border:1px solid var(--line);padding:16px;margin:0;display:flex;flex-direction:column;gap:14px;}
+.bk-form legend{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);padding:0 8px;}
+.bk-form .bk-go{max-width:320px;}
+
+.bk-done{max-width:600px;margin:30px auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;}
+.bk-done .bk-lead{margin:0 0 26px;}
+.bk-done .bk-card{width:100%;text-align:left;}
+.bk-done .bk-sum{border-top:0;padding-top:0;margin:0;}
+.bk-actions{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap;}
+.bk-ghost{border:1px solid var(--line);padding:14px 20px;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;}
+.bk-ghost:hover{border-color:var(--fg);}
+
+@media(max-width:900px){ .bk-layout{grid-template-columns:1fr;} }
+@media(max-width:520px){ .bk-prices{grid-template-columns:1fr;} .bk-card{padding:16px;} }
 
 /* ---------- lightbox ---------- */
 .lb{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s ease;}
@@ -250,8 +341,8 @@ main{flex:1;display:flex;flex-direction:column;}
       <span class="half-inner">
         <span class="poster">Poster</span>
         <span class="grand">GIRLS</span>
-        <span class="enter">In development</span>
-        <span class="cnt" id="cnt-girls">Coming soon</span>
+        <span class="enter">Open to submissions</span>
+        <span class="cnt" id="cnt-girls">Apply now →</span>
       </span>
     </button>
     <button class="lead-link" id="landing-contact">Apply Now</button>
@@ -274,18 +365,20 @@ main{flex:1;display:flex;flex-direction:column;}
         <div class="track" id="track" tabindex="0" aria-label="Roster — scroll horizontally"></div>
       </section>
       <section class="page hidden" id="page"></section>
+      <section class="page bookv hidden" id="booking" aria-label="Book digitals"></section>
     </main>
     <footer class="foot"><span id="foot-word"></span><span>© 2025 — Model Management</span><span>London · Paris · Milan</span></footer>
   </div>
 
-  <!-- DEV WALL (postergirls) -->
+  <!-- SUBMISSIONS WALL (postergirls: board not live yet, open to applications) -->
   <section id="dev" class="dev hidden">
     <button class="back dev-back" id="dev-back">← Back</button>
     <div class="dev-inner">
       <span class="poster">Poster</span>
       <span class="grand">GIRLS</span>
-      <p class="dev-msg">Still in development</p>
-      <p class="dev-sub">The women’s board launches soon.</p>
+      <p class="dev-msg">Open to submissions</p>
+      <p class="dev-sub">The women’s board launches soon. Apply now to be considered.</p>
+      <button class="dev-cta" id="dev-apply">Submit an application <span>→</span></button>
     </div>
   </section>
 
@@ -293,7 +386,7 @@ main{flex:1;display:flex;flex-direction:column;}
   <section id="contact" class="contactv hidden">
     <button class="back" id="contact-back">← Back</button>
     <div class="contact-inner">
-      <span class="eyebrow">Join the board</span>
+      <span class="eyebrow" id="apply-eyebrow">Join the board</span>
       <h1 class="contact-title">Apply Now</h1>
       <div class="contact-cols">
         <div class="contact-info">
@@ -304,6 +397,12 @@ main{flex:1;display:flex;flex-direction:column;}
           <dl class="contact-list"><div><dt>Office</dt><dd id="office-line"></dd></div></dl>
         </div>
         <form class="contact-form" id="contact-form">
+          <label>Applying to
+            <select name="board" id="apply-board">
+              <option value="POSTERBOYS">POSTERBOYS</option>
+              <option value="POSTERGIRLS">POSTERGIRLS</option>
+            </select>
+          </label>
           <div class="two-up">
             <label>Name<input name="name" required></label>
             <label>Email<input name="email" type="email" required></label>
@@ -347,6 +446,8 @@ let MODELS = [], ROSTER = [], section = null, active = -1, view = "landing", wir
 const DEFAULT_SETTINGS = {
   office: "66 Paul Street, London EC2A 4NA",
   heightRequirement: "Minimum height 5\u203211\u2033 (180cm)",
+  heightRequirementGirls: "",
+  bookingNotifyEmail: "bookings@posterboyagency.com",
   applyIntro: "We review every application. Send recent, unedited photographs \u2014 a headshot and a full-length shot are enough to start.",
   emails: [
     {label:"Brand partnerships", address:"bookings@posterboyagency.com"},
@@ -366,8 +467,7 @@ async function loadSettings(){
 }
 function renderSettings(){
   el("apply-intro").textContent = SETTINGS.applyIntro || "";
-  el("height-req").innerHTML = SETTINGS.heightRequirement
-    ? `<b>Height requirement</b><span>${SETTINGS.heightRequirement}</span>` : "";
+  renderApplyBoard();
   el("office-line").textContent = SETTINGS.office || "";
   el("email-list").innerHTML = (SETTINGS.emails||[]).map(e =>
     `<div><dt>${e.label}</dt><dd><a href="mailto:${e.address}">${e.address}</a></dd></div>`).join("");
@@ -383,12 +483,34 @@ const other = g => g==="m" ? "f" : "m";
 const handleFor = (g,i) => (g==="m" ? "PosterBoy " : "PosterGirl ") + (i+1);
 function hideAll(){ ["landing","app","dev","contact"].forEach(id => el(id).classList.add("hidden")); }
 
-/* ---------- dev wall + contact ---------- */
-function showDev(){ view="dev"; section=null; document.body.dataset.section="girls"; hideAll(); el("dev").classList.remove("hidden"); }
+/* keep the address bar honest: /booking while booking, / everywhere else
+   (replaceState, so Back still leaves the site the way it always did) */
+function setPath(p){
+  if(!/^https?:$/.test(location.protocol)) return;          // opened as a file
+  if(location.pathname === p && !location.hash) return;
+  try{ history.replaceState(null, "", p); }catch(e){}
+}
+
+/* ---------- submissions wall (postergirls) + apply ---------- */
+function showDev(){ view="dev"; section=null; document.body.dataset.section="girls"; hideAll(); el("dev").classList.remove("hidden"); setPath("/"); }
 let contactPrev = "landing";
-function openContact(){ contactPrev = view; hideAll(); el("contact").classList.remove("hidden"); view="contact"; }
+// board: "m" | "f" -- which board the application is for (applicant can still change it)
+function openContact(board){
+  contactPrev = view; hideAll(); el("contact").classList.remove("hidden"); view="contact";
+  const g = board || (contactPrev==="dev" || section==="f" ? "f" : "m");
+  el("apply-board").value = g==="f" ? "POSTERGIRLS" : "POSTERBOYS";
+  renderApplyBoard();
+}
+function renderApplyBoard(){
+  const girls = el("apply-board").value === "POSTERGIRLS";
+  el("apply-eyebrow").textContent = "Join " + (girls ? "POSTERGIRLS" : "POSTERBOYS");
+  const req = girls ? SETTINGS.heightRequirementGirls : SETTINGS.heightRequirement;
+  el("height-req").innerHTML = req ? `<b>Height requirement</b><span>${req}</span>` : "";
+  el("height-req").classList.toggle("hidden", !req);
+}
 function contactBack(){
-  if(contactPrev==="home" || contactPrev==="model"){ hideAll(); el("app").classList.remove("hidden"); view=contactPrev; }
+  if(contactPrev==="home" || contactPrev==="model" || contactPrev==="booking"){ hideAll(); el("app").classList.remove("hidden"); view=contactPrev; }
+  else if(contactPrev==="dev"){ showDev(); }
   else { toLanding(); }
 }
 
@@ -396,6 +518,7 @@ function contactBack(){
 function toLanding(){
   view="landing"; section=null; delete document.body.dataset.section;
   hideAll(); el("landing").classList.remove("hidden");
+  setPath("/");
 }
 
 /* ---------- enter + montage ---------- */
@@ -443,12 +566,16 @@ function montage(g, done){
 }
 
 /* ---------- section build ---------- */
-function buildSection(g){
-  view="home";
+function setChrome(g){
   el("home-btn").textContent = label(g);
   el("foot-word").textContent = label(g);
-  const sw = el("switch"); sw.textContent = label(other(g)) + " ↗";
-  el("page").classList.add("hidden"); el("home").classList.remove("hidden");
+  el("switch").textContent = label(other(g)) + " ↗";
+}
+function buildSection(g){
+  view="home";
+  setChrome(g);
+  setPath("/");
+  el("page").classList.add("hidden"); el("booking").classList.add("hidden"); el("home").classList.remove("hidden");
   el("app").classList.remove("hidden");
   renderStrip();
   if(!wired){ wireStrip(); wired = true; }
@@ -467,7 +594,8 @@ function renderStage(m, i){
   const stage = el("stage");
   stage.innerHTML = `
     <div class="shots">
-      <div class="frame main">${shot(hs[0], handle)}</div><div class="frame">${shot(hs[1])}</div><div class="frame">${shot(hs[2])}</div><div class="frame">${shot(hs[3])}</div>
+      <div class="frame main">${shot(hs[0], handle)}</div>
+      <div class="subshots"><div class="frame">${shot(hs[1])}</div><div class="frame">${shot(hs[2])}</div><div class="frame">${shot(hs[3])}</div></div>
     </div>
     <div class="stage-text">
       <span class="eyebrow">${m.cities}</span>
@@ -619,6 +747,272 @@ function openModel(id){
   el("home").classList.add("hidden"); el("page").classList.remove("hidden"); window.scrollTo(0,0);
 }
 
+/* ---------- digitals booking (/booking) ---------- */
+// Prices, slots and opening days come from /api/booking (set in app.py);
+// these defaults are only used when the page is opened without the server.
+const BOOK_DEFAULT = {price:250, currency:"GBP", groupSize:3, groupDiscount:0.2,
+  slots:["10:00","11:00","12:00","14:00","15:00","16:00"], closedWeekdays:[5,6], horizonDays:90, taken:{}};
+const AT_BOOKING = /^\/booking\/?$/.test(location.pathname) || location.hash === "#booking";
+let BOOK = null, bookLoading = null, bookingWired = false;
+const bk = {month:null, date:null, time:null, party:"solo", step:"pick", details:{}, result:null, notice:""};
+
+const pad2 = n => String(n).padStart(2,"0");
+const dkey = d => d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate());
+const parseKey = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d); };
+const gbp = n => "£" + (Number.isInteger(n) ? n : n.toFixed(2));
+const endOf = t => pad2((Number(t.slice(0,2)) + 1) % 24) + t.slice(2);
+const esc = s => String(s==null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW = ["Mo","Tu","We","Th","Fr","Sa","Su"];
+const longDate = k => parseKey(k).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+const shortDate = k => parseKey(k).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
+const bookEmail = () => SETTINGS.bookingNotifyEmail || "bookings@posterboyagency.com";
+
+async function loadBooking(){
+  try{
+    const r = await fetch("api/booking", {cache:"no-store"}); if(!r.ok) throw 0;
+    BOOK = Object.assign({}, BOOK_DEFAULT, await r.json());
+  }catch(e){
+    const n = new Date();
+    BOOK = Object.assign({}, BOOK_DEFAULT, {today:dkey(n), now:pad2(n.getHours())+":"+pad2(n.getMinutes())});
+  }
+}
+function ensureBooking(){ return bookLoading || (bookLoading = loadBooking()); }
+
+function quote(party){
+  const group = party === "group", models = group ? BOOK.groupSize : 1;
+  const subtotal = BOOK.price * models;
+  const discount = group ? Math.round(subtotal * BOOK.groupDiscount * 100) / 100 : 0;
+  const total = Math.round((subtotal - discount) * 100) / 100;
+  return {models, subtotal, discount, total, perModel: Math.round(total / models * 100) / 100};
+}
+function freeSlots(k){
+  const taken = (BOOK.taken && BOOK.taken[k]) || [];
+  return BOOK.slots.filter(t => !taken.includes(t) && !(k === BOOK.today && t <= BOOK.now));
+}
+function dayState(k){                      // "open" | "full" | "closed" | "off"
+  const d = parseKey(k), today = parseKey(BOOK.today);
+  const last = new Date(today); last.setDate(last.getDate() + BOOK.horizonDays);
+  if(d < today || d > last) return "off";
+  if(BOOK.closedWeekdays.includes((d.getDay() + 6) % 7)) return "closed";
+  if(k === BOOK.today && BOOK.slots.every(t => t <= BOOK.now)) return "off";
+  return freeSlots(k).length ? "open" : "full";
+}
+function firstOpenMonth(){
+  const d = parseKey(BOOK.today);
+  for(let i = 0; i <= BOOK.horizonDays; i++){
+    if(dayState(dkey(d)) === "open") return new Date(d.getFullYear(), d.getMonth(), 1);
+    d.setDate(d.getDate() + 1);
+  }
+  const t = parseKey(BOOK.today); return new Date(t.getFullYear(), t.getMonth(), 1);
+}
+
+function calendarHTML(){
+  const y = bk.month.getFullYear(), m = bk.month.getMonth();
+  const lead = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m+1, 0).getDate();
+  const today = parseKey(BOOK.today);
+  const last = new Date(today); last.setDate(last.getDate() + BOOK.horizonDays);
+  const minMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const maxMonth = new Date(last.getFullYear(), last.getMonth(), 1);
+  let cells = DOW.map(d => `<span class="cal-dow">${d}</span>`).join("");
+  for(let i = 0; i < lead; i++) cells += "<span></span>";
+  for(let d = 1; d <= days; d++){
+    const k = y + "-" + pad2(m+1) + "-" + pad2(d), st = dayState(k);
+    const why = st==="full" ? "Fully booked" : st==="closed" ? "Closed" : "";
+    const cls = ["cal-day", st==="full"?"full":"", k===BOOK.today?"today":"", k===bk.date?"sel":""].filter(Boolean).join(" ");
+    cells += `<button type="button" class="${cls}" data-day="${k}"${st!=="open"?" disabled":""}${why?` title="${why}"`:""} aria-label="${longDate(k)}${why?" — "+why:""}"${k===bk.date?' aria-pressed="true"':""}>${d}</button>`;
+  }
+  return `<div class="cal-head">
+      <button type="button" class="cal-nav" data-cal="-1"${bk.month<=minMonth?" disabled":""} aria-label="Previous month">‹</button>
+      <span class="cal-month">${MONTHS[m]} ${y}</span>
+      <button type="button" class="cal-nav" data-cal="1"${bk.month>=maxMonth?" disabled":""} aria-label="Next month">›</button>
+    </div>
+    <div class="cal-grid">${cells}</div>`;
+}
+function summaryHTML(q){
+  const pct = Math.round(BOOK.groupDiscount * 100);
+  return `<div class="bk-sum">
+      <div><span>${gbp(BOOK.price)} × 1 hour${q.models>1 ? ` × ${q.models} models` : ""}</span><span>${gbp(q.subtotal)}</span></div>
+      ${q.discount ? `<div><span>Group discount (${pct}%)</span><span>−${gbp(q.discount)}</span></div>` : ""}
+      <div class="tot"><span>Total</span><span>${gbp(q.total)}</span></div>
+    </div>`;
+}
+function pickCardHTML(){
+  const ready = bk.date && bk.time;
+  const free = bk.date ? freeSlots(bk.date) : [];
+  const slots = BOOK.slots.map(t => `<button type="button" class="bk-slot${t===bk.time?" sel":""}" data-slot="${t}"${free.includes(t)?"":" disabled"}>${t}–${endOf(t)}</button>`).join("");
+  return `
+    <div class="bk-rate"><b>${gbp(BOOK.price)}</b><span>/ hour</span></div>
+    ${calendarHTML()}
+    <div class="bk-pick">
+      <div><span>Date</span><b>${bk.date ? shortDate(bk.date) : "Choose a date"}</b></div>
+      <div><span>Time</span><b>${bk.time ? bk.time + "–" + endOf(bk.time) : "Choose a time"}</b></div>
+    </div>
+    ${bk.date ? `<span class="eyebrow bk-label">Available times</span><div class="bk-slots">${slots}</div>`
+              : `<p class="bk-empty">Pick a day on the calendar to see the times.</p>`}
+    <span class="eyebrow bk-label">Who’s shooting</span>
+    <div class="bk-seg">
+      <button type="button" data-party="solo" class="${bk.party==="solo"?"sel":""}" aria-pressed="${bk.party==="solo"}">Just me<small>${gbp(BOOK.price)}</small></button>
+      <button type="button" data-party="group" class="${bk.party==="group"?"sel":""}" aria-pressed="${bk.party==="group"}">Group of ${BOOK.groupSize}<small>${gbp(quote("group").perModel)} each</small></button>
+    </div>
+    ${summaryHTML(quote(bk.party))}
+    <p class="bk-err" role="alert">${esc(bk.notice)}</p>
+    <button type="button" class="bk-go" id="bk-continue"${ready?"":" disabled"}>${ready ? "Continue" : "Choose a date and time"}</button>
+    <p class="bk-note">Nothing is charged now. We’ll confirm your slot by email.</p>`;
+}
+function infoHTML(){
+  const g = quote("group"), pct = Math.round(BOOK.groupDiscount * 100);
+  return `
+    <button type="button" class="back" id="bk-back">← Back</button>
+    <span class="eyebrow bk-eyebrow">Book a shoot</span>
+    <h1 class="bk-title">Digitals</h1>
+    <p class="bk-lead">Clean, unretouched digitals — the shots agencies and clients ask to see first. Pick a day, choose a one-hour slot and send your request.</p>
+    <div class="bk-hero" aria-hidden="true"><div class="frame"><span>Front</span></div><div class="frame"><span>Profile</span></div><div class="frame"><span>Full length</span></div></div>
+    <span class="eyebrow bk-h">Price list</span>
+    <div class="bk-prices">
+      <div class="bk-price"><span>Solo · 1 hour</span><b>${gbp(BOOK.price)}</b><small>One model, one hour.</small></div>
+      <div class="bk-price"><span>Group of ${BOOK.groupSize} · 1 hour</span><b>${gbp(g.total)}</b><small>${pct}% off — ${gbp(g.perModel)} per model instead of ${gbp(BOOK.price)}.</small></div>
+    </div>
+    <span class="eyebrow bk-h">How it works</span>
+    <ol class="bk-steps">
+      <li><b>01</b><span>Pick a date on the calendar.</span></li>
+      <li><b>02</b><span>Choose one of the fixed time slots — just you, or a group of ${BOOK.groupSize}.</span></li>
+      <li><b>03</b><span>Send your details. We’ll confirm the booking by email.</span></li>
+    </ol>`;
+}
+function detailsHTML(){
+  const d = bk.details, grp = d.group || [];
+  const others = Array.from({length: BOOK.groupSize - 1}, (_, i) => `
+      <div class="two-up">
+        <label>Model ${i+2} name<input name="g${i}name" required value="${esc((grp[i]||{}).name)}"></label>
+        <label>Model ${i+2} email<input name="g${i}email" type="email" value="${esc((grp[i]||{}).email)}" placeholder="Optional"></label>
+      </div>`).join("");
+  return `
+    <button type="button" class="back" id="bk-edit">← Change date or time</button>
+    <h1 class="bk-title" style="margin-top:22px">Your details</h1>
+    <form class="bk-form" id="bk-form" novalidate>
+      <div class="two-up">
+        <label>Full name<input name="name" required autocomplete="name" value="${esc(d.name)}"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email" value="${esc(d.email)}"></label>
+      </div>
+      <div class="two-up">
+        <label>Phone<input name="phone" type="tel" autocomplete="tel" value="${esc(d.phone)}"></label>
+        <label>Instagram<input name="instagram" placeholder="@handle" value="${esc(d.instagram)}"></label>
+      </div>
+      ${bk.party==="group" ? `<fieldset><legend>The other ${BOOK.groupSize-1} models</legend>${others}</fieldset>` : ""}
+      <label>Notes<textarea name="notes" rows="3" placeholder="Anything we should know">${esc(d.notes)}</textarea></label>
+      <button type="submit" class="bk-go" id="bk-submit">Request booking</button>
+      <p class="bk-err" id="bk-err" role="alert"></p>
+    </form>`;
+}
+function summaryCardHTML(){
+  return `
+    <div class="bk-rate"><b>Digitals</b></div>
+    <div class="bk-pick">
+      <div><span>Date</span><b>${shortDate(bk.date)}</b></div>
+      <div><span>Time</span><b>${bk.time}–${endOf(bk.time)}</b></div>
+      <div class="wide"><span>Who’s shooting</span><b>${bk.party==="group" ? "Group of " + BOOK.groupSize : "Just me"}</b></div>
+    </div>
+    ${summaryHTML(quote(bk.party))}
+    <button type="button" class="bk-change" id="bk-edit2">Change</button>
+    <p class="bk-note">Nothing is charged now. We’ll confirm your slot by email.</p>`;
+}
+function doneHTML(){
+  const b = bk.result;
+  return `<div class="bk-done">
+      <span class="eyebrow">Booking requested</span>
+      <h1 class="bk-title">Request received</h1>
+      <p class="bk-lead">Digitals on <b>${longDate(b.date)}, ${b.time}–${b.end || endOf(b.time)}</b>${b.party==="group" ? " for a group of " + b.models : ""}. We’ll confirm by email at ${esc(b.email)}.</p>
+      <div class="bk-card">${summaryHTML(quote(b.party))}</div>
+      <div class="bk-actions">
+        <button type="button" class="bk-ghost" id="bk-again">Book another slot</button>
+        <button type="button" class="cta" id="bk-home">Back to home <span>→</span></button>
+      </div>
+    </div>`;
+}
+function renderBooking(){
+  const root = el("booking");
+  if(bk.step === "done"){ root.innerHTML = doneHTML(); return; }
+  root.innerHTML = `<div class="bk-layout">
+      <div class="bk-main">${bk.step==="details" ? detailsHTML() : infoHTML()}</div>
+      <aside class="bk-card" id="bk-card" aria-label="Choose a date and time">${bk.step==="details" ? summaryCardHTML() : pickCardHTML()}</aside>
+    </div>`;
+}
+function refreshCard(){ el("bk-card").innerHTML = pickCardHTML(); }
+
+function readDetails(){
+  const f = el("bk-form"); if(!f) return;
+  const v = n => (f.elements[n] ? f.elements[n].value.trim() : "");
+  const group = [];
+  for(let i = 0; i < BOOK.groupSize - 1; i++) if(f.elements["g"+i+"name"]) group.push({name:v("g"+i+"name"), email:v("g"+i+"email")});
+  bk.details = {name:v("name"), email:v("email"), phone:v("phone"), instagram:v("instagram"), notes:v("notes"),
+                group: group.length ? group : (bk.details.group || [])};
+}
+async function submitBooking(e){
+  if(!e.target || e.target.id !== "bk-form") return;
+  e.preventDefault();
+  readDetails();
+  const d = bk.details, err = el("bk-err"), btn = el("bk-submit");
+  const need = [];
+  if(!d.name) need.push("your name");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) need.push("a valid email");
+  if(bk.party==="group" && d.group.filter(g => g.name).length < BOOK.groupSize - 1) need.push(`the names of the other ${BOOK.groupSize-1} models`);
+  if(need.length){ err.textContent = "Please add " + need.join(" and ") + "."; return; }
+  btn.disabled = true; err.textContent = "Sending…";
+  try{
+    const r = await fetch("api/booking", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({date:bk.date, time:bk.time, party:bk.party, name:d.name, email:d.email, phone:d.phone,
+                            instagram:d.instagram, notes:d.notes, group: bk.party==="group" ? d.group : []})});
+    let j = {}; try{ j = await r.json(); }catch(_){}
+    if(r.status === 409){                   // someone else got there first
+      await loadBooking();
+      bk.time = null; bk.step = "pick"; bk.notice = j.error || "That slot was just booked. Please pick another time.";
+      renderBooking(); return;
+    }
+    if(!r.ok) throw new Error(j.error || "Something went wrong.");
+    bk.result = j.booking; bk.step = "done";
+    renderBooking(); window.scrollTo(0, 0);
+    loadBooking();                          // refresh availability in the background
+  }catch(ex){
+    const msg = ex instanceof TypeError ? "Couldn’t reach the server." : (ex.message || "Couldn’t send.");
+    err.textContent = msg + " You can also email " + bookEmail() + " to book.";
+  }finally{ if(el("bk-submit")) el("bk-submit").disabled = false; }
+}
+function wireBooking(){
+  const root = el("booking");
+  root.addEventListener("submit", submitBooking);
+  root.addEventListener("click", (e) => {
+    const t = e.target.closest("button");
+    if(!t || t.disabled || t.type === "submit") return;
+    if(t.dataset.cal){ bk.month = new Date(bk.month.getFullYear(), bk.month.getMonth() + Number(t.dataset.cal), 1); refreshCard(); }
+    else if(t.dataset.day){ bk.date = t.dataset.day; bk.notice = ""; if(bk.time && !freeSlots(bk.date).includes(bk.time)) bk.time = null; refreshCard(); }
+    else if(t.dataset.slot){ bk.time = t.dataset.slot; bk.notice = ""; refreshCard(); }
+    else if(t.dataset.party){ bk.party = t.dataset.party; refreshCard(); }
+    else if(t.id === "bk-continue"){ bk.step = "details"; bk.notice = ""; renderBooking(); window.scrollTo(0, 0); }
+    else if(t.id === "bk-edit" || t.id === "bk-edit2"){ readDetails(); bk.step = "pick"; renderBooking(); }
+    else if(t.id === "bk-again"){ Object.assign(bk, {date:null, time:null, party:"solo", step:"pick", result:null, notice:""}); bk.month = firstOpenMonth(); renderBooking(); window.scrollTo(0, 0); }
+    else if(t.id === "bk-back" || t.id === "bk-home"){ toLanding(); }
+  });
+}
+async function openBooking(){
+  view = "booking"; section = "m";
+  setChrome("m");
+  document.body.dataset.section = "boys";
+  hideAll(); el("app").classList.remove("hidden");
+  el("home").classList.add("hidden"); el("page").classList.add("hidden"); el("booking").classList.remove("hidden");
+  setPath("/booking");
+  if(!bookingWired){ wireBooking(); bookingWired = true; }
+  await ensureBooking();
+  if(!bk.month) bk.month = firstOpenMonth();
+  renderBooking(); window.scrollTo(0, 0);
+}
+// /booking: play the opening (the POSTERBOY montage), then land on booking
+function startBooking(){
+  section = "m"; ROSTER = MODELS.filter(m => m.gender === "m");
+  hideAll();
+  montage("m", openBooking);
+}
+
 /* ---------- lightbox ---------- */
 let lbList = [], lbIdx = 0;
 function openLb(list, i, caption){
@@ -638,7 +1032,9 @@ function stepLb(d){
 }
 // any photo on the page opens enlarged; siblings in the same group are browsable
 document.addEventListener("click", (e) => {
-  const img = e.target.closest(".frame img, .panel .pimg");
+  // roster strip photos are NOT enlarged - clicking one moves to that model
+  if(e.target.closest(".track")) return;
+  const img = e.target.closest(".frame img");
   if(!img || !img.getAttribute("src")) return;
   const group = img.closest(".shots, .grid");
   const list = group ? [...group.querySelectorAll("img")].map(i=>i.getAttribute("src")).filter(Boolean)
@@ -654,9 +1050,11 @@ el("lb").addEventListener("click", (e) => { if(e.target.id === "lb" || e.target.
 document.querySelectorAll(".half").forEach(h => h.addEventListener("click", () => enter(h.dataset.go)));
 el("home-btn").addEventListener("click", toLanding);
 el("switch").addEventListener("click", () => enter(other(section)));
-el("contact-btn").addEventListener("click", openContact);
-el("landing-contact").addEventListener("click", openContact);
+el("contact-btn").addEventListener("click", () => openContact());
+el("landing-contact").addEventListener("click", () => openContact());
 el("dev-back").addEventListener("click", toLanding);
+el("dev-apply").addEventListener("click", () => openContact("f"));
+el("apply-board").addEventListener("change", renderApplyBoard);
 el("contact-back").addEventListener("click", contactBack);
 el("contact-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -668,7 +1066,9 @@ el("contact-form").addEventListener("submit", async (e) => {
     if(!r.ok) throw new Error(r.status===413 ? "Files too large \u2014 keep each under 12MB." : "Something went wrong.");
     const j = await r.json();
     note.textContent = "Thanks \u2014 application received" + (j.files ? " with " + j.files + " file(s)." : ".") + " We\u2019ll be in touch at " + (f.email.value||"your email") + ".";
+    const board = el("apply-board").value;
     f.reset();
+    el("apply-board").value = board;        // keep the board they applied to
   }catch(err){
     note.textContent = (err.message||"Couldn\u2019t send.") + " You can also email submissions@posterboyagency.com directly.";
   }finally{ btn.disabled = false; }
@@ -683,14 +1083,27 @@ document.addEventListener("keydown", (e)=>{
   if(e.key!=="Escape") return;
   if(view==="model"){ view="home"; el("page").classList.add("hidden"); el("home").classList.remove("hidden"); }
   else if(view==="contact"){ contactBack(); }
+  else if(view==="booking"){
+    if(bk.step==="details"){ readDetails(); bk.step="pick"; renderBooking(); }
+    else toLanding();
+  }
   else if(view==="dev" || view==="home"){ toLanding(); }
 });
 
 (async function init(){
+  if(AT_BOOKING){
+    // straight to /booking: cover the landing at once so it never flashes,
+    // and fetch the slots while the opening plays
+    el("landing").classList.add("hidden");
+    el("load").className = "load t-boys";
+    view = "booking";
+    ensureBooking();
+  }
   MODELS = await load();
   const boys = MODELS.filter(m=>m.gender==="m").length;
   el("cnt-boys").textContent = boys + (boys===1 ? " model" : " models");
   loadSettings();
+  if(AT_BOOKING) startBooking();
 })();
 </script>
 </body>

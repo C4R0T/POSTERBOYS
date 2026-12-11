@@ -12,7 +12,7 @@ Endpoints:
     GET /api/models/<id>  -> one model
 """
 
-from flask import Flask, jsonify, send_from_directory, abort, request, Response
+from flask import Flask, jsonify, send_from_directory, abort, request, Response, redirect
 import os
 import uuid
 from functools import wraps
@@ -188,6 +188,8 @@ DEFAULT_SETTINGS = {
     "notifyEmail": "submissions@" + DOMAIN,   # where new applications are emailed
     "office": "66 Paul Street, London EC2A 4NA",
     "heightRequirement": "Minimum height 5'11\" (180cm)",
+    "heightRequirementGirls": "",             # shown on POSTERGIRLS applications; blank hides it
+    "bookingNotifyEmail": "bookings@" + DOMAIN,   # where new digitals bookings are emailed
     "applyIntro": "We review every application. Send recent, unedited photographs \u2014 a headshot and a full-length shot are enough to start.",
     "emails": [
         {"label": "Brand partnerships", "address": "bookings@" + DOMAIN},
@@ -280,6 +282,16 @@ def require_auth(f):
 def index():
     return send_from_directory(ROOT, "index.html")
 
+# /booking is the same page; the page sees the path, plays the opening and
+# lands on the digitals booking view instead of the roster.
+@app.route("/booking")
+def booking_page():
+    return send_from_directory(ROOT, "index.html")
+
+@app.route("/booking/")
+def booking_slash():
+    return redirect("/booking", code=301)
+
 @app.route("/admin")
 @require_auth
 def admin():
@@ -354,7 +366,8 @@ def api_settings():
 @require_auth
 def api_settings_update():
     data = request.get_json(force=True, silent=True) or {}
-    for k in ("office", "heightRequirement", "applyIntro", "emails", "notifyEmail"):
+    for k in ("office", "heightRequirement", "heightRequirementGirls", "applyIntro",
+              "emails", "notifyEmail", "bookingNotifyEmail"):
         if k in data:
             SETTINGS[k] = data[k]
     save_settings(SETTINGS)
@@ -402,6 +415,7 @@ def notify_application(item, base_url):
     files = "\n".join(base_url.rstrip("/") + f["url"] for f in item.get("files", [])) or "(none attached)"
     body = (
         f"New application - {item['name']}\n\n"
+        f"Board:     {item.get('board') or '-'}\n"
         f"Email:     {item['email']}\n"
         f"Height:    {item.get('height') or '-'}\n"
         f"Location:  {item.get('location') or '-'}\n"
@@ -411,7 +425,8 @@ def notify_application(item, base_url):
         f"Photos:\n{files}\n"
     )
     try:
-        _send(to_addr, f"New application - {item['name']}", body, reply_to=item["email"])
+        board = f" ({item['board']})" if item.get("board") else ""
+        _send(to_addr, f"New application{board} - {item['name']}", body, reply_to=item["email"])
     except Exception as exc:                      # never break the form over email
         app.logger.warning("application email failed: %s", exc)
 
@@ -437,6 +452,9 @@ def api_apply():
     email = (form.get("email") or "").strip()
     if not name or not email:
         abort(400)
+    board = (form.get("board") or "").strip().upper()
+    if board not in ("POSTERBOYS", "POSTERGIRLS"):
+        board = "POSTERBOYS"
 
     saved = []
     for f in request.files.getlist("photos"):
@@ -452,6 +470,7 @@ def api_apply():
     item = {
         "id": uuid.uuid4().hex[:12],
         "received": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "board": board,
         "name": name,
         "email": email,
         "height": (form.get("height") or "").strip(),
@@ -495,6 +514,181 @@ def api_application_delete(aid):
     items = [a for a in load_apps() if a.get("id") != aid]
     save_apps(items)
     return jsonify({"deleted": aid})
+
+# ---- digitals booking (public /booking page) --------------------------------
+# Change prices, slots and opening days here. The booking page reads all of this
+# from /api/booking, so nothing else needs editing.
+BOOKING = {
+    "price": 250,              # GBP per model for one slot (one hour)
+    "currency": "GBP",
+    "groupSize": 3,            # a group booking is exactly this many models...
+    "groupDiscount": 0.20,     # ...and each of them gets this much off (0.20 = 20%)
+    "slots": ["10:00", "11:00", "12:00", "14:00", "15:00", "16:00"],   # 1-hour slots, start times
+    "closedWeekdays": [5, 6],  # Monday=0 ... Sunday=6 (Sat + Sun closed)
+    "horizonDays": 90,         # how far ahead a model can book
+}
+BOOKINGS_FILE = os.path.join(DATA_DIR, "bookings.json")
+BOOK_LOCK = threading.Lock()   # two people grabbing the same slot at once
+
+try:
+    from zoneinfo import ZoneInfo
+    LONDON = ZoneInfo("Europe/London")
+except Exception:              # no tz database (bare Windows): fall back to server time
+    LONDON = None
+
+def london_now():
+    return datetime.datetime.now(LONDON) if LONDON else datetime.datetime.now()
+
+def _money(x):
+    x = round(x, 2)
+    return int(x) if float(x).is_integer() else x
+
+def booking_quote(party):
+    """Price for one slot. A group is groupSize models, each discounted."""
+    group = party == "group"
+    models = BOOKING["groupSize"] if group else 1
+    subtotal = BOOKING["price"] * models
+    discount = subtotal * BOOKING["groupDiscount"] if group else 0
+    return {
+        "models": models,
+        "subtotal": _money(subtotal),
+        "discount": _money(discount),
+        "total": _money(subtotal - discount),
+        "perModel": _money((subtotal - discount) / models),
+    }
+
+def slot_end(t):
+    h, m = (int(x) for x in t.split(":"))
+    return f"{(h + 1) % 24:02d}:{m:02d}"
+
+def load_bookings():
+    if os.path.exists(BOOKINGS_FILE):
+        try:
+            with open(BOOKINGS_FILE, encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return []
+
+def save_bookings(items):
+    with open(BOOKINGS_FILE, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False, indent=2)
+
+def notify_booking(b):
+    if not mail_configured():
+        return
+    to_addr = SETTINGS.get("bookingNotifyEmail") or ("bookings@" + DOMAIN)
+    party = "Solo" if b["party"] == "solo" else f"Group of {b['models']}"
+    others = "".join(f"\n  - {g['name']}{(' <' + g['email'] + '>') if g.get('email') else ''}"
+                     for g in b.get("group", []))
+    body = (
+        f"New digitals booking - {b['name']}\n\n"
+        f"When:      {b['date']}  {b['time']}-{b['end']}\n"
+        f"Booking:   {party}{others}\n"
+        f"Total:     £{b['total']}" + (f"  (£{b['discount']} group discount)" if b["discount"] else "") + "\n\n"
+        f"Email:     {b['email']}\n"
+        f"Phone:     {b.get('phone') or '-'}\n"
+        f"Instagram: {b.get('instagram') or '-'}\n"
+        f"Received:  {b['received']}\n\n"
+        f"Notes:\n{b.get('notes') or '(none)'}\n"
+    )
+    try:
+        _send(to_addr, f"Digitals booking - {b['date']} {b['time']} - {b['name']}", body,
+              reply_to=b["email"])
+    except Exception as exc:
+        app.logger.warning("booking email failed: %s", exc)
+
+@app.route("/api/booking")
+def api_booking_info():
+    """Prices, slots and which slots are already taken. No personal details."""
+    now = london_now()
+    today = now.date().isoformat()
+    taken = {}
+    for b in load_bookings():
+        if b.get("date", "") >= today:
+            taken.setdefault(b["date"], []).append(b["time"])
+    return jsonify(dict(BOOKING, today=today, now=now.strftime("%H:%M"), taken=taken))
+
+@app.route("/api/booking", methods=["POST"])
+def api_booking_create():
+    data = request.get_json(force=True, silent=True) or {}
+    clean = lambda k, n=200: str(data.get(k) or "").strip()[:n]
+    name, email = clean("name"), clean("email")
+    date_s, time_s = clean("date", 10), clean("time", 5)
+    party = "group" if data.get("party") == "group" else "solo"
+
+    def bad(msg, code=400):
+        return jsonify({"ok": False, "error": msg}), code
+
+    if not name or "@" not in email:
+        return bad("Please add your name and a valid email.")
+    try:
+        day = datetime.date.fromisoformat(date_s)
+    except ValueError:
+        return bad("Pick a date.")
+    if time_s not in BOOKING["slots"]:
+        return bad("Pick one of the listed times.")
+
+    group = []
+    if party == "group":
+        for g in (data.get("group") or [])[:BOOKING["groupSize"] - 1]:
+            gn = str((g or {}).get("name") or "").strip()[:200]
+            ge = str((g or {}).get("email") or "").strip()[:200]
+            if gn:
+                group.append({"name": gn, "email": ge})
+        if len(group) != BOOKING["groupSize"] - 1:
+            return bad(f"Add the names of the other {BOOKING['groupSize'] - 1} models in your group.")
+
+    now = london_now()
+    today = now.date()
+    if day < today or day > today + datetime.timedelta(days=BOOKING["horizonDays"]):
+        return bad("That date can't be booked.")
+    if day.weekday() in BOOKING["closedWeekdays"]:
+        return bad("We don't shoot on that day.")
+    if day == today and time_s <= now.strftime("%H:%M"):
+        return bad("That time has already passed.")
+
+    q = booking_quote(party)
+    item = {
+        "id": uuid.uuid4().hex[:12],
+        "received": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "date": day.isoformat(),
+        "time": time_s,
+        "end": slot_end(time_s),
+        "party": party,
+        "models": q["models"],
+        "name": name,
+        "email": email,
+        "phone": clean("phone", 40),
+        "instagram": clean("instagram", 60),
+        "group": group,
+        "notes": clean("notes", 2000),
+        "currency": BOOKING["currency"],
+        "subtotal": q["subtotal"],
+        "discount": q["discount"],
+        "total": q["total"],
+    }
+    with BOOK_LOCK:
+        items = load_bookings()
+        if any(b.get("date") == item["date"] and b.get("time") == time_s for b in items):
+            return bad("Sorry, that slot was just booked. Please pick another time.", 409)
+        items.append(item)
+        save_bookings(items)
+
+    threading.Thread(target=notify_booking, args=(item,), daemon=True).start()
+    return jsonify({"ok": True, "booking": item, "notified": mail_configured()}), 201
+
+@app.route("/api/bookings")
+@require_auth
+def api_bookings():
+    return jsonify(sorted(load_bookings(), key=lambda b: (b.get("date", ""), b.get("time", ""))))
+
+@app.route("/api/bookings/<bid>", methods=["DELETE"])
+@require_auth
+def api_booking_delete(bid):
+    with BOOK_LOCK:
+        save_bookings([b for b in load_bookings() if b.get("id") != bid])
+    return jsonify({"deleted": bid})
 
 # ---- images -----------------------------------------------------------------
 

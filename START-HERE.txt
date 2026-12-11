@@ -58,7 +58,10 @@ After you start adding models, two things appear in this folder:
   models.json   all your text: names, measurements, work credits
   uploads/      all your uploaded image files
 
-Those two together ARE your website's content. Copy them somewhere safe
+(Plus applications.json and bookings.json once people apply or book - these
+hold personal details, so they are kept out of GitHub.)
+
+models.json and uploads/ together ARE your website's content. Copy them somewhere safe
 regularly. To move the site to another computer, copy the whole folder.
 
 
@@ -66,13 +69,36 @@ WHAT'S IN THE SITE
 ------------------
 - Landing page: hover either side to reveal its colour scheme, click to enter.
 - POSTERBOYS: white on black. Live, 20 models.
-- POSTERGIRLS: black on white. Currently behind a "still in development" wall.
+- POSTERGIRLS: black on white. Board not live yet - shows "Open to submissions"
+  with a button that opens the Apply form set to POSTERGIRLS.
+- Digitals booking: http://127.0.0.1:5000/booking (see below).
 - Loading animation: a grid of numbered frames scrolls past on entry.
 - Roster: scroll with the mouse wheel, drag, or arrow keys. The centred model
   expands into their intro (1 main photo + 3 smaller).
 - Each model is "PosterBoy N" with their real name shown smaller.
 - Click a model for their portfolio page.
 - Contact page: linked from the landing page and the top bar.
+
+
+DIGITALS BOOKING (/booking)
+---------------------------
+Send models the link  yoursite.com/booking . The opening animation plays,
+then it lands on the booking page instead of the roster.
+
+- Model picks a date on the calendar, then one of the fixed 1-hour slots.
+- Just me: GBP 250.  Group of 3: 20% off each = GBP 600 for the group.
+- They enter their details (and the other two names for a group) and send.
+- A booked slot disappears for everyone else. Nothing is charged online -
+  you confirm by email.
+- See and cancel bookings: Admin > "Digitals bookings". Cancelling frees the
+  slot again.
+- New bookings are emailed to the address in Admin > Site settings >
+  "Send new digitals bookings to" (needs email set up - see EMAIL-SETUP.txt).
+
+To change the price, discount, time slots, closed days or how far ahead people
+can book, edit BOOKING near the "digitals booking" section of app.py and
+redeploy. Default: 10:00, 11:00, 12:00, 14:00, 15:00, 16:00, Monday-Friday,
+up to 90 days ahead.
 
 
 TURNING ON POSTERGIRLS LATER

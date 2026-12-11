@@ -1,5 +1,8 @@
 models.json
 uploads/
+# runtime data with people's personal details - never commit
+applications.json
+bookings.json
 __pycache__/
 *.pyc
 .venv/
