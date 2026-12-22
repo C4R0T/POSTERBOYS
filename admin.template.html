@@ -364,7 +364,9 @@ async function persist(isNew){
     status(online ? "Saved" : "Saved (preview only)", "#0a7d34");
   }catch(e){
     if(online){                       // real server rejected it — say so loudly
-      status(failMsg(e), "#a23");
+      status(isNew && e.status === 409
+        ? "NOT SAVED \u2014 another model already uses that ID. Change the ID, or leave it blank, then press Create again."
+        : failMsg(e), "#a23");
       return;
     }
     // preview-only fallback (opened as a file, no server behind it)
