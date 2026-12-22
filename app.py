@@ -731,7 +731,13 @@ def api_update(mid):
 @require_auth
 def api_create():
     data = request.get_json(force=True, silent=True) or {}
-    mid = (data.get("id") or "").strip() or ("model-" + str(len(MODELS) + 1))
+    mid = (data.get("id") or "").strip()
+    if not mid:
+        # count up from the roster size: after a delete, that number can still be in use
+        n = len(MODELS) + 1
+        while f"model-{n}" in BY_ID:
+            n += 1
+        mid = f"model-{n}"
     if BY_ID.get(mid):
         abort(409)
     model = {
