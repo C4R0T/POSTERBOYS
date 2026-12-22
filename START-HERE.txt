@@ -91,6 +91,7 @@ then it lands on the booking page instead of the roster.
 - They enter their details (and the other two names for a group) and send.
 - A booked slot disappears for everyone else. Nothing is charged online -
   you confirm by email.
+- Example pictures on the booking page: Admin > "Booking page photos".
 - See and cancel bookings: Admin > "Digitals bookings". Cancelling frees the
   slot again.
 - New bookings are emailed to the address in Admin > Site settings >

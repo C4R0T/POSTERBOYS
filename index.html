@@ -757,7 +757,7 @@ function openModel(id){
 // Prices, slots and opening days come from /api/booking (set in app.py);
 // these defaults are only used when the page is opened without the server.
 const BOOK_DEFAULT = {price:250, currency:"GBP", groupSize:3, groupDiscount:0.2,
-  slots:["10:00","11:00","12:00","14:00","15:00","16:00"], closedWeekdays:[5,6], horizonDays:90, taken:{}};
+  slots:["10:00","11:00","12:00","14:00","15:00","16:00"], closedWeekdays:[5,6], horizonDays:90, taken:{}, photos:[]};
 const AT_BOOKING = /^\/booking\/?$/.test(location.pathname) || location.hash === "#booking";
 let BOOK = null, bookLoading = null, bookingWired = false;
 const bk = {month:null, date:null, time:null, party:"solo", step:"pick", details:{}, result:null, notice:""};
@@ -866,6 +866,12 @@ function pickCardHTML(){
     <button type="button" class="bk-go" id="bk-continue"${ready?"":" disabled"}>${ready ? "Continue" : "Choose a date and time"}</button>
     <p class="bk-note">Nothing is charged now. We’ll confirm your slot by email.</p>`;
 }
+// example pictures are managed in /admin; blank labelled frames until some are added
+function examplesHTML(){
+  if(!BOOK.photos.length) return `<div class="bk-hero" aria-hidden="true"><div class="frame"><span>Front</span></div><div class="frame"><span>Profile</span></div><div class="frame"><span>Full length</span></div></div>`;
+  return `<span class="eyebrow bk-h">Examples</span>
+    <div class="bk-hero">${BOOK.photos.map((u, i) => `<div class="frame"><img src="${esc(u)}" alt="Example digital ${i+1}"></div>`).join("")}</div>`;
+}
 function infoHTML(){
   const g = quote("group"), pct = Math.round(BOOK.groupDiscount * 100);
   return `
@@ -873,7 +879,7 @@ function infoHTML(){
     <span class="eyebrow bk-eyebrow">Book a shoot</span>
     <h1 class="bk-title">Digitals</h1>
     <p class="bk-lead">Clean, unretouched digitals — the shots agencies and clients ask to see first. Pick a day, choose a one-hour slot and send your request.</p>
-    <div class="bk-hero" aria-hidden="true"><div class="frame"><span>Front</span></div><div class="frame"><span>Profile</span></div><div class="frame"><span>Full length</span></div></div>
+    ${examplesHTML()}
     <span class="eyebrow bk-h">Price list</span>
     <div class="bk-prices">
       <div class="bk-price"><span>Solo · 1 hour</span><b>${gbp(BOOK.price)}</b><small>One model, one hour.</small></div>
@@ -1053,7 +1059,7 @@ document.addEventListener("click", (e) => {
   if(e.target.closest(".track")) return;
   const img = e.target.closest(".frame img");
   if(!img || !img.getAttribute("src")) return;
-  const group = img.closest(".shots, .grid");
+  const group = img.closest(".shots, .grid, .bk-hero");
   const list = group ? [...group.querySelectorAll("img")].map(i=>i.getAttribute("src")).filter(Boolean)
                      : [img.getAttribute("src")];
   openLb(list, Math.max(0, list.indexOf(img.getAttribute("src"))), img.getAttribute("alt") || "");

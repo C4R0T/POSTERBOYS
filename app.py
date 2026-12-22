@@ -196,6 +196,7 @@ DEFAULT_SETTINGS = {
     "heightRequirement": "Minimum height 5'11\" (180cm)",
     "heightRequirementGirls": "",             # shown on POSTERGIRLS applications; blank hides it
     "bookingNotifyEmail": CONTACT_EMAIL,      # where new digitals bookings are emailed
+    "bookingPhotos": [],                      # example pictures on /booking, in display order
     "applyIntro": "We review every application. Send recent, unedited photographs \u2014 a headshot and a full-length shot are enough to start.",
     "emails": [
         {"label": "General enquiry", "address": CONTACT_EMAIL},
@@ -373,6 +374,9 @@ def api_settings_update():
               "emails", "notifyEmail", "bookingNotifyEmail"):
         if k in data:
             SETTINGS[k] = data[k]
+    if isinstance(data.get("bookingPhotos"), list):
+        SETTINGS["bookingPhotos"] = [u for u in data["bookingPhotos"]
+                                     if isinstance(u, str) and u.startswith("/uploads/")]
     save_settings(SETTINGS)
     return jsonify(SETTINGS)
 
@@ -610,7 +614,8 @@ def api_booking_info():
     for b in load_bookings():
         if b.get("date", "") >= today:
             taken.setdefault(b["date"], []).append(b["time"])
-    return jsonify(dict(BOOKING, today=today, now=now.strftime("%H:%M"), taken=taken))
+    return jsonify(dict(BOOKING, today=today, now=now.strftime("%H:%M"), taken=taken,
+                        photos=SETTINGS.get("bookingPhotos") or []))
 
 @app.route("/api/booking", methods=["POST"])
 def api_booking_create():

@@ -41,6 +41,8 @@ legend{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;te
 .wk{display:grid;grid-template-columns:52px 1.6fr 1.1fr .8fr auto;gap:8px;align-items:center;}
 .wthumb{width:52px;height:52px;background:#eceae4 center/cover no-repeat;border:1px solid #dad8d2;cursor:pointer;}
 .shots-edit{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.bphotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px;}
+.bphotos .slot .thumb{aspect-ratio:3/4;}
 .slot{display:flex;flex-direction:column;gap:6px;}
 .slot .thumb{aspect-ratio:9/16;background:#eceae4 center/cover no-repeat;border:1px solid #dad8d2;}
 .slot .slot-l{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8a8a88;}
@@ -70,6 +72,7 @@ legend{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;te
       <button class="newbtn" id="settings-btn">⚙ Site settings</button>
       <button class="newbtn" id="apps-btn">✉ Applications</button>
       <button class="newbtn" id="book-btn">▦ Digitals bookings</button>
+      <button class="newbtn" id="bphotos-btn">▣ Booking page photos</button>
       <button class="newbtn" id="diag-btn">⚑ Diagnostics</button>
       <h2>Roster</h2>
       <button class="newbtn" id="new">+ New model</button>
@@ -531,6 +534,96 @@ function bookCard(b){
   </fieldset>`;
 }
 
+/* ---------------- booking page photos ---------------- */
+let bookingPhotos = [];
+async function openBookingPhotos(){
+  await flushSave(); editorMode = null;
+  currentId = null; renderList();
+  try{ bookingPhotos = (await api("api/settings",{cache:"no-store"})).bookingPhotos || []; }
+  catch(e){      // never offer editing on a list we couldn't read: saving would wipe it
+    el("editor").innerHTML = `<h1>Booking page photos</h1><p class="empty">Couldn\u2019t load the photos. Check the server is running, then try again.</p>`;
+    return;
+  }
+  el("editor").innerHTML = `
+    <h1>Booking page photos</h1>
+    <p class="hint">Example pictures shown on <a href="/booking" target="_blank">/booking</a>, in this order. Rows of three look best. JPG, PNG, WebP or GIF.</p>
+    <div class="bphotos" id="bphotos"></div>
+    <div class="actions">
+      <button type="button" class="save" id="bp-add">+ Add photos</button>
+      <input type="file" accept="image/*" multiple hidden id="bp-file">
+      <span class="saved" id="saved"></span>
+    </div>`;
+  el("bp-add").addEventListener("click", () => el("bp-file").click());
+  el("bp-file").addEventListener("change", addBookingPhotos);
+  el("bphotos").addEventListener("click", (e) => {
+    const btn = e.target.closest("button"); if(!btn) return;
+    const i = Number(btn.closest(".slot").dataset.i), next = bookingPhotos.slice();
+    const [url] = next.splice(i, 1);
+    if(btn.classList.contains("earlier")) next.splice(i - 1, 0, url);
+    else if(!confirm("Remove this photo from the booking page?")) return;
+    saveBookingPhotos(next);
+  });
+  renderBookingPhotos();
+}
+function renderBookingPhotos(busy){
+  const box = el("bphotos"); if(!box) return;            // moved to another screen
+  el("bp-add").disabled = !!busy;
+  box.innerHTML = bookingPhotos.map((u, i) => `<div class="slot" data-i="${i}">
+    <div class="thumb" style="background-image:url('${escB(u)}')"></div>
+    <div class="slot-actions">
+      <button type="button" class="sbtn earlier" aria-label="Move photo ${i+1} earlier"${i && !busy ? "" : " disabled"}>\u2190 Move</button>
+      <button type="button" class="sbtn" aria-label="Remove photo ${i+1}"${busy ? " disabled" : ""}>Remove</button>
+    </div></div>`).join("") || `<p class="hint" style="grid-column:1/-1;margin:0">No photos yet. The page shows blank frames until you add some.</p>`;
+}
+async function saveBookingPhotos(next){
+  const onScreen = () => el("bphotos");
+  renderBookingPhotos(true);
+  if(onScreen()) status("Saving\u2026");
+  try{
+    const s = await api("api/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({bookingPhotos:next})});
+    bookingPhotos = s.bookingPhotos;
+    if(onScreen()) status("Saved", "#0a7d34");
+    return true;
+  }catch(e){
+    if(onScreen()) status(failMsg(e), "#a23");
+    return false;
+  }finally{ renderBookingPhotos(); }
+}
+async function addBookingPhotos(e){
+  const files = [...e.target.files]; e.target.value = "";
+  if(!files.length) return;
+  const added = [], failed = [];
+  renderBookingPhotos(true);
+  for(const [i, f] of files.entries()){
+    if(el("bphotos")) status(`Uploading ${i+1} of ${files.length}\u2026`);
+    try{ added.push(await uploadImage(await shrinkPhoto(f))); }
+    catch(err){ failed.push(f.name + ": " + (err.status === 400 || /error 400/.test(err.message) ? "not a supported image type." : err.message)); }
+  }
+  const ok = added.length ? await saveBookingPhotos(bookingPhotos.concat(added)) : true;
+  renderBookingPhotos();
+  if(ok && failed.length && el("bphotos")) status(failed.join(" "), "#a23");
+}
+// Phone photos are often 5MB+. Visitors load every example at once, so send a
+// 2000px JPEG instead. Anything the browser can't open is sent untouched.
+async function shrinkPhoto(file){
+  const MAX = 2000, keep = /^image\/(jpeg|png|webp)$/.test(file.type);
+  if(file.type === "image/gif") return file;
+  const src = URL.createObjectURL(file);
+  try{
+    const img = new Image(); img.src = src; await img.decode();
+    const k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    if(keep && k === 1 && file.size < 1.5e6) return file;
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .88));
+    return blob ? new File([blob], file.name.replace(/\.[^.]*$/, "") + ".jpg", {type:"image/jpeg"}) : file;
+  }catch(e){ return file; }
+  finally{ URL.revokeObjectURL(src); }
+}
+
 async function openDiag(){
   await flushSave(); editorMode = null;
   currentId = null; renderList();
@@ -556,6 +649,7 @@ el("diag-btn").addEventListener("click", openDiag);
 el("settings-btn").addEventListener("click", openSettings);
 el("apps-btn").addEventListener("click", openApps);
 el("book-btn").addEventListener("click", openBookings);
+el("bphotos-btn").addEventListener("click", openBookingPhotos);
 el("new").addEventListener("click", newModel);
 boot();
 </script>
