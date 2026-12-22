@@ -43,6 +43,8 @@ The admin route is behind HTTP Basic Auth. Any username works; the password is
 - Edit name, gender, board, cities, blurb, measurements (add/remove rows),
   work (client / kind / year / shape + image), and **photos**: the 4 headshots
   (1 main + 3) shown in the intro. **Save**, **Delete**, or **Create**.
+- **Booking page photos**: add, reorder and remove the example pictures shown on
+  `/booking`. Large photos are shrunk to 2000px in the browser before upload.
 - Uploading an image (headshot or work) posts it to `/api/upload`, which stores
   it under `uploads/` and returns a URL saved on the model. Those images then
   appear on the public site (roster, intro, portfolio, and the loading grid).
